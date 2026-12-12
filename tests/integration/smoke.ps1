@@ -1,4 +1,4 @@
-# Run via Campaign6.ps1. Both tests run on loopback; only Checkpoint uses warp.
+# Run via .\eng\Campaign6.ps1. Both tests run on loopback; only Checkpoint uses warp.
 param(
     [Parameter(Mandatory)][string]$GameRoot,
     [Parameter(Mandatory)][string[]]$Flags,
@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'host-profile.ps1')
 $game = Join-Path $GameRoot 'left4dead'
 $console = Join-Path $game 'console.log'
-$backup = Join-Path $PSScriptRoot ('..\build\smoke-' + [Guid]::NewGuid().ToString('N'))
+$backup = Join-Path $PSScriptRoot ('..\..\build\smoke-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $backup | Out-Null
 $settings = @('cfg\config.cfg','cfg\video.txt','cfg\videodefaults.txt','serverconfig.vdf')
 foreach ($name in $settings) {

@@ -91,7 +91,7 @@ The launcher accepts Campaign6 invitations and IPv4 addresses with an optional p
 |---|---|---|
 | Play together on a LAN | **Campaign6.exe → Host on LAN** | The host player |
 | Host via routed VPN or reachable Internet address | [Campaign6.exe → Host via Internet / VPN](docs/guide.md#listen-server-host-and-join) | The host player |
-| Leave the game while friends keep playing | [Start Dedicated Server.cmd](docs/guide.md#dedicated-server) (source package) | A Windows PC running SRCDS |
+| Leave the game while friends keep playing | [eng/Start Dedicated Server.cmd](docs/guide.md#dedicated-server) (source package) | A Windows PC running SRCDS |
 | Run your own Linux dedicated server | [campaign6_server.so](docs/guide.md#linux-dedicated-server) | Your Linux host running SRCDS |
 
 ```mermaid
@@ -191,7 +191,7 @@ More answers: [Troubleshooting](docs/troubleshooting.md).
 
 The standalone plugins are for custom installations. Players only need the player ZIP. Both ZIPs and all three plugins have [SHA-256 checksums](https://github.com/krivokhatko/left4dead-campaign6/releases/latest/download/SHA256SUMS) and GitHub build provenance. The Windows launcher targets .NET Framework 4.8 and is not Windows code-signed. See [how to verify a download](SECURITY.md#verify-a-release).
 
-To [build from source](docs/building.md), use Visual Studio 2022 with the x86 C++ tools and Windows SDK. Run `.\build.cmd` for the plugins, or `.\tools\Package-Windows.ps1` for the complete player ZIP.
+To [build from source](docs/building.md), use Visual Studio 2022 with the x86 C++ tools and Windows SDK. Run `.\eng\build.cmd` for the plugins, or `.\eng\Package-Windows.ps1` for the complete player ZIP.
 
 ## Compatibility
 
@@ -203,7 +203,7 @@ Five- and six-slot teams have been exercised with bots, including a Windows Stea
 
 **Portable launcher:** exit the game normally. The launcher removes its temporary HUD plugin. Delete the extracted folder to remove the launcher.
 
-**Source installation:** close the game, open PowerShell in the original project folder and run `.\Campaign6.ps1 -Action Uninstall`. For the standalone server, see [server removal](docs/guide.md#install-the-windows-dedicated-server).
+**Source installation:** close the game, open PowerShell in the original project folder and run `.\eng\Campaign6.ps1 -Action Uninstall`. For the standalone server, see [server removal](docs/guide.md#install-the-windows-dedicated-server).
 
 ## Documentation
 

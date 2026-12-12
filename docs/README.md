@@ -27,13 +27,14 @@
 
 | Path | Contents |
 | --- | --- |
-| [`src/`](../src) | The plugin: team rules, HUD, scoreboard, rescue positions, version pins (C++17) |
-| [`windows/`](../windows) | `Campaign6.exe`, the portable launcher (C#, .NET Framework 4.8) |
-| [`server/`](../server) | Host profile, welcome files and Linux server checksums |
-| [`tools/`](../tools) | Build, package and server setup scripts |
-| [`tests/`](../tests) | Unit tests, package checks and game smoke tests |
-| `docs/` | This documentation, release notes and images |
-| `*.cmd`, `Campaign6.ps1`, `Dedicated.ps1` | Entry points of the source package. They stay in the top folder so that a double-click works after you extract the ZIP. |
+| [`src/launcher/`](../src/launcher) | Portable Windows launcher, icon, manifest and player instructions (C#, .NET Framework 4.8) |
+| [`src/plugin/`](../src/plugin) | Game and dedicated server plugins: team rules, HUD, scoreboard, rescue positions and version checks (C++17) |
+| [`eng/`](../eng) | Build, package, install and host scripts, including [Start Dedicated Server.cmd](../eng/Start%20Dedicated%20Server.cmd) |
+| [`server/`](../server) | Shared host profile, welcome files and Linux server checksums |
+| [`tests/`](../tests) | Plugin, launcher and package checks |
+| [`tests/integration/`](../tests/integration) | Optional tests against a real game or dedicated server |
+| `docs/` | Guides, release notes and images |
+| `build/` (ignored) | Compiled plugins, player ZIP, install receipts, local server and test logs |
 
 [Release notes](https://github.com/krivokhatko/left4dead-campaign6/releases) are on the releases page.
 [`release.md`](release.md) is the text for the current release.

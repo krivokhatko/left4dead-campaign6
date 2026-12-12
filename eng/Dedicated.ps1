@@ -12,8 +12,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-. (Join-Path $PSScriptRoot 'tools\Common.ps1')
-$root = Join-Path $PSScriptRoot 'build\dedicated'
+. (Join-Path $PSScriptRoot 'Common.ps1')
+$repo = Split-Path -Parent $PSScriptRoot
+$root = Join-Path $repo 'build\dedicated'
 $exe = Join-Path $root 'srcds.exe'
 $mod = Join-Path $root 'left4dead'
 $manifest = Join-Path $root 'steamapps\appmanifest_222840.acf'
@@ -26,11 +27,11 @@ if ($Action -ne 'Check' -and (Get-Process -Name srcds -ErrorAction SilentlyConti
 if ($Action -eq 'Setup') {
     & (Join-Path $PSScriptRoot 'build.cmd')
     if ($LASTEXITCODE) { throw 'Local build failed.' }
-    & (Join-Path $PSScriptRoot 'tools\Get-Server.ps1')
+    & (Join-Path $PSScriptRoot 'Get-Server.ps1')
     $Action = 'Install'
 }
 if (!(Test-Path -LiteralPath $exe) -or !(Test-Path -LiteralPath $manifest)) {
-    throw 'Run .\Dedicated.ps1 -Action Setup to install Valve app 222840 and compile the plugin.'
+    throw 'Run .\eng\Dedicated.ps1 -Action Setup to install Valve app 222840 and compile the plugin.'
 }
 Confirm-Campaign6Plugin -GameRoot $root -Dedicated -Action $Action
 
@@ -38,7 +39,7 @@ Confirm-Campaign6Plugin -GameRoot $root -Dedicated -Action $Action
 # motd.txt or a custom server message. Only remove our own exact content.
 $welcome = @()
 foreach ($panel in 'host','motd') {
-    $src = Join-Path $PSScriptRoot "server\campaign6-$panel.txt"
+    $src = Join-Path $repo "server\campaign6-$panel.txt"
     $hash = (Get-FileHash -LiteralPath $src).Hash
     $name = "c6$($panel)_$($hash.Substring(0,12).ToLowerInvariant()).txt"
     $dst = Join-Path $mod $name
@@ -49,7 +50,7 @@ foreach ($panel in 'host','motd') {
     if ($Action -eq 'Uninstall') {
         if ($matchesSource) { Remove-Item -LiteralPath $dst }
     } elseif (!$matchesSource) {
-        throw "Missing or changed $name. Check the file and run .\Dedicated.ps1 -Action Install."
+        throw "Missing or changed $name. Check the file and run .\eng\Dedicated.ps1 -Action Install."
     }
     $welcome += @("+$($panel)file",$name)
 }
@@ -74,7 +75,7 @@ if (!(Test-Path -LiteralPath "$mod\maps\$Map.bsp") -and
 }
 $flags = Get-Campaign6ServerFlags -Network $Network -Players $Players -Port $Port -Map $Map -Welcome $welcome
 if ($Action -eq 'Smoke') {
-    & (Join-Path $PSScriptRoot 'tests\dedicated.ps1') -ServerRoot $root -Flags $flags -Players $Players -Port $Port
+    & (Join-Path $repo 'tests\integration\dedicated.ps1') -ServerRoot $root -Flags $flags -Players $Players -Port $Port
     return
 }
 Write-Host "SRCDS | $Map | $Players survivors | UDP $Port | -insecure (trusted players only)"

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = {
     "Campaign6.exe": "build/windows-release/Campaign6.exe",
     "plugin/campaign6.dll": "build/campaign6.dll",
-    "README.txt": "windows/README.txt",
+    "README.txt": "src/launcher/README.txt",
     "LICENSE": "LICENSE",
 }
 

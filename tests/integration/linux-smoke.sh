@@ -2,15 +2,15 @@
 # Opt-in: test a clean Linux installation of Steam app 222840 on loopback.
 set -euo pipefail
 if (( $# != 2 )); then
-    echo "Usage: bash tests/linux-smoke.sh SERVER_DIR STEAMCMD_DIR" >&2
+    echo "Usage: bash tests/integration/linux-smoke.sh SERVER_DIR STEAMCMD_DIR" >&2
     exit 2
 fi
 server=$(realpath "$1")
 steamcmd=$(realpath "$2")
 test -f "$steamcmd/linux32/steamclient.so"
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 root=$PWD
-bash tools/build-linux.sh
+bash eng/build-linux.sh
 cd "$server"
 sha256sum -c "$root/server/valve.sha256"
 mkdir -p left4dead/addons

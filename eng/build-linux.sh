@@ -15,7 +15,7 @@ if [[ -e "$tc/lib32/libc_nonshared.a" ]]; then
           -B"$gcc/" -B"$tc/lib32/" -L/lib/i386-linux-gnu -nodefaultlibs)
     libs=(-Wl,-l:libc.so.6 -Wl,-l:libgcc_s.so.1 -Wl,-l:libstdc++.so.6 "$tc/lib32/libc_nonshared.a")
 fi
-"${cxx[@]}" tests/tests.cpp -o build/linux/tests "${libs[@]}"
+"${cxx[@]}" tests/PluginTests.cpp -o build/linux/tests "${libs[@]}"
 build/linux/tests
-"${cxx[@]}" -DCAMPAIGN6_DEDICATED -fvisibility=hidden -fPIC -shared src/plugin.cpp \
+"${cxx[@]}" -DCAMPAIGN6_DEDICATED -fvisibility=hidden -fPIC -shared src/plugin/plugin.cpp \
     -Wl,-z,relro,-z,now,-z,defs -o build/campaign6_server.so "${libs[@]}"

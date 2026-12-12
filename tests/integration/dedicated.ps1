@@ -1,5 +1,5 @@
 #requires -Version 5.1
-# Run via Dedicated.ps1 -Action Smoke, with a real, separate Steam client.
+# Run via .\eng\Dedicated.ps1 -Action Smoke, with a real, separate Steam client.
 param(
     [Parameter(Mandatory)][string]$ServerRoot,
     [Parameter(Mandatory)][string[]]$Flags,
@@ -8,7 +8,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-. (Join-Path $PSScriptRoot '..\tools\Common.ps1')
+. (Join-Path $PSScriptRoot '..\..\eng\Common.ps1')
 . (Join-Path $PSScriptRoot 'host-profile.ps1')
 if (!(Get-Process -Name steam -ErrorAction SilentlyContinue)) { throw 'Start Steam before testing.' }
 if (Get-Process -Name left4dead -ErrorAction SilentlyContinue) { throw 'Close Left 4 Dead before testing.' }
@@ -17,7 +17,7 @@ Confirm-Campaign6Plugin -GameRoot $clientRoot -Action Check
 $clientMod = Join-Path $clientRoot 'left4dead'
 $serverLog = Join-Path $ServerRoot 'left4dead\console.log'
 $clientLog = Join-Path $clientMod 'console.log'
-$backup = Join-Path $PSScriptRoot ('..\build\dedicated-test-' + [Guid]::NewGuid().ToString('N'))
+$backup = Join-Path $PSScriptRoot ('..\..\build\dedicated-test-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $backup | Out-Null
 $settings = @('cfg\config.cfg','cfg\video.txt','cfg\videodefaults.txt','serverconfig.vdf')
 foreach ($name in $settings) {

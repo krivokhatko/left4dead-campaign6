@@ -16,4 +16,4 @@ server/*.cfg text eol=lf
 *.jpg binary
 # Only for the GitHub repository settings. Keep it out of the source ZIP.
 .github/social-preview.png export-ignore
-windows/*.txt text eol=crlf
+src/launcher/*.txt text eol=crlf

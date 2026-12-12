@@ -1,6 +1,6 @@
-#include "../src/campaign.hpp"
-#include "../src/finale.hpp"
-#include "../src/layout.hpp"
+#include "../src/plugin/campaign.hpp"
+#include "../src/plugin/finale.hpp"
+#include "../src/plugin/layout.hpp"
 #include <cassert>
 #include <cstdio>
 #include <initializer_list>

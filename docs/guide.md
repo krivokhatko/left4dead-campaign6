@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | [Trusted LAN](#listen-server-host-and-join) | Player ZIP | **Campaign6.exe → Host on LAN** | Paste the LAN invite into **Campaign6.exe** |
 | [Password-protected Internet or routed VPN](#listen-server-host-and-join) | Player ZIP | **Campaign6.exe → Host via Internet / VPN** | Paste the full private invite into **Campaign6.exe** |
-| [Separate Windows dedicated server (SRCDS)](#dedicated-server) | Source | **Start Dedicated Server.cmd** | Paste `connect 127.0.0.2:27015` into **Campaign6.exe** for same-PC play, or use the LAN instructions |
+| [Separate Windows dedicated server (SRCDS)](#dedicated-server) | Source | **eng/Start Dedicated Server.cmd** | Paste `connect 127.0.0.2:27015` into **Campaign6.exe** for same-PC play, or use the LAN instructions |
 | [Linux dedicated server](#linux-dedicated-server) | Linux plugin | Load `campaign6_server.so` in SRCDS | Connect to the Linux host from **Campaign6.exe** |
 | Guest on another computer | Player ZIP or none | No server needed | **Campaign6.exe** for the expanded HUD, or stock L4D1 for the original UI |
 
@@ -38,7 +38,9 @@ libraries automatically. Use **Browse** to choose `left4dead.exe` if needed.
 
 The [source release](https://github.com/krivokhatko/left4dead-campaign6/releases/latest)
 includes the Windows dedicated server tools, Linux build scripts and the
-shared host profile. **Start Dedicated Server.cmd** is in the top folder.
+shared host profile. Run the commands below from the project root. If you
+downloaded a release, follow the guide inside that ZIP so the paths match
+your version.
 To join or host while playing, use **Campaign6.exe** from the [player ZIP](#portable-player).
 
 These launchers use `-insecure`, not VAC-secured matchmaking. Use them only with
@@ -92,8 +94,8 @@ Use PowerShell in the extracted project with VS 2022 x86 C++ tools and the
 Windows SDK installed. Run setup once or to explicitly update the server:
 
 ```powershell
-.\Dedicated.ps1 -Action Setup
-.\Dedicated.ps1 -Action Check
+.\eng\Dedicated.ps1 -Action Setup
+.\eng\Dedicated.ps1 -Action Check
 ```
 
 Setup builds the plugins and validates the Valve signature of SteamCMD, then
@@ -102,15 +104,15 @@ files into `build\dedicated`, separate from app 500. SteamCMD lives in
 `build\steamcmd`. Neither is in Git. A server-only PC doesn't need to run the
 desktop Steam game. To play on the same PC, use **Campaign6.exe** from the
 [player ZIP](#portable-player).
-For local source changes, use `.\build.cmd` and
-`.\Dedicated.ps1 -Action Install` without downloading the game again.
+For local source changes, use `.\eng\build.cmd` and
+`.\eng\Dedicated.ps1 -Action Install` without downloading the game again.
 
-`.\Dedicated.ps1 -Action Uninstall` removes the verified server plugin and its
+`.\eng\Dedicated.ps1 -Action Uninstall` removes the verified server plugin and its
 two welcome files, not Valve's installation or the client plugin.
 
 ### Start and join
 
-1. Open **Start Dedicated Server.cmd** and choose the campaign, player count
+1. Open **eng/Start Dedicated Server.cmd** and choose the campaign, player count
    and network. Defaults: No Mercy, six players, **this PC only**.
 2. Wait for the map to load in the server console. Enter `status` there to
    check **Windows Dedicated** and **5 max** or **6 max**. An empty server can
@@ -140,9 +142,9 @@ Examples:
 ```powershell
 # Start a five-player loopback game on a custom port.
 # To join on the same PC, paste into Campaign6.exe: connect 127.0.0.2:27179
-.\Dedicated.ps1 -Players 5 -Port 27179 -Map l4d_hospital02_subway
+.\eng\Dedicated.ps1 -Players 5 -Port 27179 -Map l4d_hospital02_subway
 # Alternative: six players on a trusted LAN
-.\Dedicated.ps1 -Players 6 -Network LAN
+.\eng\Dedicated.ps1 -Players 6 -Network LAN
 ```
 
 Add `-Preview` to inspect launch arguments. These scripts use the Windows server DLL.

@@ -24,7 +24,7 @@ function Find-Campaign6Game {
 }
 
 function Assert-Campaign6Build([string]$GameRoot, [switch]$Dedicated) {
-    $pins = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\src\build.hpp') -Raw
+    $pins = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\src\plugin\build.hpp') -Raw
     $modules = @{
         engine = 'bin\engine.dll'
         server = 'left4dead\bin\server.dll'
@@ -90,7 +90,7 @@ function Confirm-Campaign6Plugin([string]$GameRoot, [string]$Action, [switch]$De
         return
     }
     Assert-Campaign6Build -GameRoot $GameRoot -Dedicated:$Dedicated
-    if (!$localHash) { throw "Run build.cmd and then .\$scriptName -Action Install first." }
+    if (!$localHash) { throw "Run .\eng\build.cmd and then .\eng\$scriptName -Action Install first." }
     if ($Action -eq 'Install') {
         if ($localHash -ne $installedHash) {
             if (!(Test-Path -LiteralPath (Join-Path $game 'addons'))) {

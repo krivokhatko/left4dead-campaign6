@@ -11,11 +11,11 @@ the map or the session ends.
 
 | Part | Source | Runs in | Function |
 | --- | --- | --- | --- |
-| `campaign6.dll` | [`src/`](../src) | `left4dead.exe` | Team rules on a listen server. HUD and scoreboard on each client that loads it. |
-| `campaign6_server.dll` | [`src/`](../src) | Windows `srcds.exe` | Team rules. Compiled without VGUI or client HUD code. |
-| `campaign6_server.so` | [`src/`](../src) | Linux i386 `srcds_linux` | Team rules. Compiled without VGUI or client HUD code. |
-| `Campaign6.exe` | [`windows/`](../windows) | Windows desktop | Finds Steam, checks the game build, adds the plugin for one session, starts the game and removes the plugin on exit. |
-| Source scripts | [`Campaign6.ps1`](../Campaign6.ps1), [`Dedicated.ps1`](../Dedicated.ps1) | PowerShell | Install, check and start a listen server or a Windows dedicated server. |
+| `campaign6.dll` | [`src/plugin/`](../src/plugin) | `left4dead.exe` | Team rules on a listen server. HUD and scoreboard on each client that loads it. |
+| `campaign6_server.dll` | [`src/plugin/`](../src/plugin) | Windows `srcds.exe` | Team rules. Compiled without VGUI or client HUD code. |
+| `campaign6_server.so` | [`src/plugin/`](../src/plugin) | Linux i386 `srcds_linux` | Team rules. Compiled without VGUI or client HUD code. |
+| `Campaign6.exe` | [`src/launcher/`](../src/launcher) | Windows desktop | Finds Steam, checks the game build, adds the plugin for one session, starts the game and removes the plugin on exit. |
+| Source scripts | [`Campaign6.ps1`](../eng/Campaign6.ps1), [`Dedicated.ps1`](../eng/Dedicated.ps1) | PowerShell | Install, check and start a listen server or a Windows dedicated server. |
 
 The launchers use the same [host profile](../server/campaign6.cfg).
 See [private Campaign settings](guide.md#private-campaign-settings).
@@ -102,9 +102,9 @@ patch **1.0.4.5**, x86.
 
 - **Windows.** The launchers and plugins verify SHA-256 hashes for the shared engine, server
   and cvar runtime, plus the client/VGUI or dedicated host/Steam API.
-  The pins are in [`src/build.hpp`](../src/build.hpp).
-- **Linux.** The [loopback test](../tests/linux-smoke.sh) checks the executable and shared
-  objects against [SHA-256 pins](../server/valve.sha256). The [plugin](../src/linux_build.hpp)
+  The pins are in [`src/plugin/build.hpp`](../src/plugin/build.hpp).
+- **Linux.** The [loopback test](../tests/integration/linux-smoke.sh) checks the executable and shared
+  objects against [SHA-256 pins](../server/valve.sha256). The [plugin](../src/plugin/linux_build.hpp)
   also checks the GNU build IDs of loaded modules before using Linux-specific layouts.
 
 A Valve update can change object layouts. If the check fails, keep playing normally

@@ -14,7 +14,7 @@ The plugins and the launchers stop on any other build. See [version pins](how-it
 The [build workflow](../.github/workflows/build.yml) runs without a Steam account.
 It checks launcher syntax, compiles the three plugins and runs the following tests:
 
-- [C++ tests](../tests/tests.cpp): team size, bot replacement, mode selection, rescue positions,
+- [C++ tests](../tests/PluginTests.cpp): team size, bot replacement, mode selection, rescue positions,
   duplicate and stale player indices, and HUD spacing across five aspect ratios.
 - [Launcher checks](../tests/test_launchers.py): Windows shortcut arguments and
   the settings in the shared host profile.
@@ -53,7 +53,7 @@ dedicated server test, also [install the server](guide.md#install-the-windows-de
 **Dedicated server and Steam client**
 
 ```powershell
-.\Dedicated.ps1 -Action Smoke -Players 6 -Port 27179
+.\eng\Dedicated.ps1 -Action Smoke -Players 6 -Port 27179
 ```
 
 This starts two real processes on local loopback: the dedicated server and a
@@ -76,7 +76,7 @@ Do not post invites or raw logs.
 **Listen server from source**
 
 ```powershell
-.\Campaign6.ps1 -Action Smoke -Players 5 -Port 27169
+.\eng\Campaign6.ps1 -Action Smoke -Players 5 -Port 27169
 ```
 
 This runs a real game session bound to `127.0.0.1`. Use `-Players 6` for the
@@ -92,7 +92,7 @@ Game logs can contain Steam IDs.
 **Safe-room handoff**
 
 ```powershell
-.\Campaign6.ps1 -Action Checkpoint -Players 6 -Port 27176
+.\eng\Campaign6.ps1 -Action Checkpoint -Players 6 -Port 27176
 ```
 
 Repeat with `-Players 5`. This separate loopback-only test temporarily enables
@@ -112,14 +112,14 @@ cannot join.
 
 ## Native Linux build
 
-The [Linux build](../tools/build-linux.sh) targets Valve's 32-bit SRCDS on
+The [Linux build](../eng/build-linux.sh) targets Valve's 32-bit SRCDS on
 x86-64 Ubuntu. See [compiler prerequisites](building.md#build-the-linux-plugin).
-The [loopback test](../tests/linux-smoke.sh) checks the five- and six-slot limits before
+The [loopback test](../tests/integration/linux-smoke.sh) checks the five- and six-slot limits before
 and after a map change without a connected client. Use a disposable installation
 of app 222840 and its SteamCMD directory on the Linux filesystem. From the source root:
 
 ```bash
-bash tests/linux-smoke.sh /path/to/server /path/to/steamcmd
+bash tests/integration/linux-smoke.sh /path/to/server /path/to/steamcmd
 ```
 
 The test verifies the [Valve checksums](../server/valve.sha256) before starting

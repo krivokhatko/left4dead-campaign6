@@ -44,11 +44,11 @@ Remove join codes, names, Steam IDs and IP addresses from the report.
 
 | Message | Fix |
 | --- | --- |
-| `… cannot be loaded because running scripts is disabled on this system` or `… is not digitally signed` | Windows blocks PowerShell scripts by default, and scripts from a downloaded ZIP. **Start Dedicated Server.cmd** permits its own script. Before a command that you type, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force`. The setting applies to that PowerShell window only. |
+| `… cannot be loaded because running scripts is disabled on this system` or `… is not digitally signed` | Windows blocks PowerShell scripts by default, and scripts from a downloaded ZIP. **eng/Start Dedicated Server.cmd** permits its own script. Before a command that you type, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force`. The setting applies to that PowerShell window only. |
 | `Install Visual Studio Build Tools with the x86 C++ tools and Windows SDK.` | Install the tools. See [requirements](building.md#requirements). |
-| `Run build.cmd and then .\Campaign6.ps1 -Action Install first.` | Run the two commands. See [build, install and check](building.md#build-install-and-check). |
-| `Unrecognized file at … Not loading, replacing, or deleting it.` | A plugin from a different folder or build is installed. Uninstall it from the original folder first: `.\Campaign6.ps1 -Action Uninstall`. |
+| `Run .\eng\build.cmd and then .\eng\Campaign6.ps1 -Action Install first.` | Run the two commands. See [build, install and check](building.md#build-install-and-check). |
+| `Unrecognized file at … Not loading, replacing, or deleting it.` | A plugin from a different folder or build is installed. Uninstall it from the original folder first: `.\eng\Campaign6.ps1 -Action Uninstall`. |
 | `Unsupported …. Expected L4D1 client 26742518 or SRCDS 26742533.` | The game build is not a tested build. See [version pins](how-it-works.md#version-pins). Do not replace the hashes. |
 | `Exit Left 4 Dead before installing, removing, or starting Campaign6.` | Exit the game completely. |
-| `Run .\Dedicated.ps1 -Action Setup to install Valve app 222840 and compile the plugin.` | Run setup once. See [install the Windows dedicated server](guide.md#install-the-windows-dedicated-server). |
+| `Run .\eng\Dedicated.ps1 -Action Setup to install Valve app 222840 and compile the plugin.` | Run setup once. See [install the Windows dedicated server](guide.md#install-the-windows-dedicated-server). |
 | `This dedicated server is already running.` | Join it with **Campaign6.exe**, or stop the server before an update. |

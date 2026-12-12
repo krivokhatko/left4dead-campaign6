@@ -6,18 +6,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class LauncherTests(unittest.TestCase):
-    def test_powershell_launchers_start_on_a_default_windows_install(self):
-        launchers = [path for path in ROOT.glob("*.cmd")
-                     if "powershell.exe" in path.read_text(encoding="ascii")]
-        self.assertTrue(launchers)
-        for path in launchers:
-            with self.subTest(launcher=path.name):
-                lines = path.read_text(encoding="ascii").splitlines()
-                start, = (i for i, line in enumerate(lines) if "powershell.exe" in line)
-                # Windows blocks unsigned scripts by default, and scripts from a downloaded ZIP.
-                self.assertIn(' -NoProfile -ExecutionPolicy Bypass -File "%~dp0', lines[start])
-                # With the module path of PowerShell 7, Windows PowerShell 5.1 finds no Get-FileHash.
-                self.assertIn('set "PSModulePath="', lines[:start])
+    def test_dedicated_shortcut_runs_its_neighbor_on_default_windows(self):
+        shortcut = ROOT / "eng/Start Dedicated Server.cmd"
+        lines = shortcut.read_text(encoding="ascii").splitlines()
+        start, = (i for i, line in enumerate(lines) if "powershell.exe" in line)
+        # Resolve relative to the shortcut, including when the ZIP path contains spaces.
+        self.assertTrue(shortcut.with_name("Dedicated.ps1").is_file())
+        self.assertIn(' -NoProfile -ExecutionPolicy Bypass -File "%~dp0Dedicated.ps1" -Action Menu',
+                      lines[start])
+        # With the module path of PowerShell 7, Windows PowerShell 5.1 finds no Get-FileHash.
+        self.assertIn('set "PSModulePath="', lines[:start])
 
     def test_shared_profile_only_contains_host_settings(self):
         # No credentials, transport overrides, client preferences or per-map

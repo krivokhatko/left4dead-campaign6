@@ -16,7 +16,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-. (Join-Path $PSScriptRoot 'tools\Common.ps1')
+. (Join-Path $PSScriptRoot 'Common.ps1')
 
 if (!$GameRoot) { $GameRoot = Find-Campaign6Game }
 $GameRoot = (Resolve-Path -LiteralPath $GameRoot).Path
@@ -52,7 +52,7 @@ $flags = @('-steam','-insecure','-campaign6','-c6players',"$Players",'-novid','-
 $flags += @(Get-Campaign6HostFlags)
 if ($Action -in 'Smoke','Checkpoint') {
     if ($Preview -or $Internet) { throw 'Game tests are local loopback only.' }
-    & (Join-Path $PSScriptRoot 'tests\smoke.ps1') -GameRoot $GameRoot -Flags $flags -Players $Players -Checkpoint:($Action -eq 'Checkpoint')
+    & (Join-Path $PSScriptRoot '..\tests\integration\smoke.ps1') -GameRoot $GameRoot -Flags $flags -Players $Players -Checkpoint:($Action -eq 'Checkpoint')
     return
 }
 Write-Host ''

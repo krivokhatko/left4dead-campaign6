@@ -21,12 +21,12 @@ No package manager and no network access are necessary for the Windows build.
 Run these commands from the repository root in PowerShell:
 
 ```powershell
-.\build.cmd
-.\Campaign6.ps1 -Action Install
-.\Campaign6.ps1 -Action Check
+.\eng\build.cmd
+.\eng\Campaign6.ps1 -Action Install
+.\eng\Campaign6.ps1 -Action Check
 ```
 
-`build.cmd` compiles and runs the C++ tests, then builds the two DLLs into `build\`.
+`eng/build.cmd` compiles and runs the C++ tests, then builds the two DLLs into `build\`.
 `Install` copies `campaign6.dll` into the Steam game and verifies the copy.
 `Check` verifies the Steam build and the installed plugin.
 
@@ -38,7 +38,7 @@ run the command again:
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 ```
 
-**Start Dedicated Server.cmd** does this for its own script.
+**eng/Start Dedicated Server.cmd** does this for its own script.
 
 Steam libraries are found from the registry and app manifest. Use
 `-GameRoot '...\steamapps\common\left 4 dead'` if needed.
@@ -48,13 +48,13 @@ For the standalone server, see [install the Windows dedicated server](guide.md#i
 ## Start a game from PowerShell
 
 For LAN and password-protected Internet / VPN play, the [portable launcher](guide.md#listen-server-host-and-join)
-is enough. With the source plugin installed, `Campaign6.ps1` also lets you
-choose a specific chapter or local port. **Start Dedicated Server.cmd** calls `Dedicated.ps1`.
+is enough. With the source plugin installed, `eng/Campaign6.ps1` also lets you
+choose a specific chapter or local port. **eng/Start Dedicated Server.cmd** calls `eng/Dedicated.ps1`.
 
 ```powershell
-.\Campaign6.ps1 -Action Menu
-.\Campaign6.ps1 -Players 5 -Map l4d_airport02_offices -Port 27015
-.\Campaign6.ps1 -Map l4d_river01_docks -Internet
+.\eng\Campaign6.ps1 -Action Menu
+.\eng\Campaign6.ps1 -Players 5 -Map l4d_airport02_offices -Port 27015
+.\eng\Campaign6.ps1 -Map l4d_river01_docks -Internet
 ```
 
 Add `-Preview` to inspect the play command without starting a server.
@@ -67,7 +67,7 @@ and use its **Campaign6.exe**.
 To build a portable player ZIP instead of installing the client plugin, run:
 
 ```powershell
-.\tools\Package-Windows.ps1
+.\eng\Package-Windows.ps1
 python tests/check_package.py build/Campaign6-Windows.zip --compare-build --plugins
 ```
 
@@ -82,7 +82,7 @@ On x86-64 Ubuntu 24.04, run these commands from the source directory:
 ```bash
 sudo apt-get update
 sudo apt-get install g++-multilib
-bash tools/build-linux.sh
+bash eng/build-linux.sh
 ```
 
 The script runs the C++ tests and builds `build/campaign6_server.so` for
@@ -95,10 +95,10 @@ The script runs the C++ tests and builds `build/campaign6_server.so` for
 With the game closed, remove only the installed plugin:
 
 ```powershell
-.\Campaign6.ps1 -Action Uninstall
+.\eng\Campaign6.ps1 -Action Uninstall
 ```
 
-`.\Dedicated.ps1 -Action Uninstall` removes the server plugin and its two welcome
+`.\eng\Dedicated.ps1 -Action Uninstall` removes the server plugin and its two welcome
 files from the standalone server. It does not remove Valve's installation or the
 client plugin.
 
@@ -109,7 +109,7 @@ The installer uses the receipts to recognize its own files.
 ## Build inputs
 
 Windows, Visual Studio 2022 (x86 MSVC tools, Windows SDK) and the source here.
-`build.cmd` compiles and runs the C++ tests, then builds two 32-bit DLLs with
+`eng/build.cmd` compiles and runs the C++ tests, then builds two 32-bit DLLs with
 the static Microsoft runtime. No network fetch, third-party DLL, package manager, code
 generator or precompiled mod library is involved.
 

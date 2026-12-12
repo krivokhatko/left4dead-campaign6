@@ -6,9 +6,10 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'Common.ps1')
 $root = Split-Path -Parent $PSScriptRoot
-Push-Location $root
+$launcher = Join-Path $root 'src\launcher'
+Push-Location -LiteralPath $root
 try {
-    & .\build.cmd
+    & (Join-Path $PSScriptRoot 'build.cmd')
     if ($LASTEXITCODE) { throw 'Plugin build failed.' }
 
     $finder = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -18,7 +19,7 @@ try {
     [void][IO.Directory]::CreateDirectory($out)
 
     # The launcher and the native plugin must accept the same Steam build.
-    $pins = Get-Content -LiteralPath .\src\build.hpp -Raw
+    $pins = Get-Content -LiteralPath .\src\plugin\build.hpp -Raw
     $dll = (Get-FileHash -LiteralPath .\build\campaign6.dll -Algorithm SHA256).Hash
     $hostFlags = (Get-Campaign6HostFlags) -join ' '
     $modules = [ordered]@{
@@ -47,13 +48,13 @@ $($rows -join [Environment]::NewLine)
 
     $compiler = @('/nologo','/deterministic+','/optimize+','/platform:x86','/warnaserror+',
                   '/debug-','/codepage:65001','/r:System.Drawing.dll','/r:System.Windows.Forms.dll')
-    & $csc @compiler "/out:$out\Badge.exe" .\windows\Icon.cs
+    & $csc @compiler "/out:$out\Badge.exe" "$launcher\Icon.cs"
     if ($LASTEXITCODE) { throw 'Icon build failed.' }
     & "$out\Badge.exe" "$out\Campaign6.ico"
     if ($LASTEXITCODE) { throw 'Icon rendering failed.' }
 
-    $sources = @('.\windows\Game.cs','.\windows\Launcher.cs',"$out\Pins.cs")
-    $compiler += @("/win32icon:$out\Campaign6.ico",'/win32manifest:windows\app.manifest')
+    $sources = @("$launcher\Game.cs","$launcher\Launcher.cs","$out\Pins.cs")
+    $compiler += @("/win32icon:$out\Campaign6.ico","/win32manifest:$launcher\app.manifest")
     & $csc @compiler /target:winexe "/out:$out\Campaign6.exe" @sources
     if ($LASTEXITCODE) { throw 'Launcher build failed.' }
     & $csc @compiler /target:exe /main:LauncherTests "/out:$out\LauncherTests.exe" @sources .\tests\LauncherTests.cs
@@ -66,7 +67,7 @@ $($rows -join [Environment]::NewLine)
     $files = [ordered]@{
         'Campaign6.exe' = "$out\Campaign6.exe"
         'plugin/campaign6.dll' = "$root\build\campaign6.dll"
-        'README.txt' = "$root\windows\README.txt"
+        'README.txt' = "$launcher\README.txt"
         'LICENSE' = "$root\LICENSE"
     }
     $zip = Join-Path $root 'build\Campaign6-Windows.zip'
