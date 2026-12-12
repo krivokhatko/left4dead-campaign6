@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Troubleshooting
+    url: https://github.com/krivokhatko/left4dead-campaign6/blob/main/docs/troubleshooting.md
+    about: Find a message or a symptom and its fix before you send a report.
+  - name: Security problem
+    url: https://github.com/krivokhatko/left4dead-campaign6/security/advisories/new
+    about: Report a vulnerability privately. Do not open a public issue.
