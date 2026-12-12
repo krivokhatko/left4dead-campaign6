@@ -14,8 +14,9 @@ The plugins and the launchers stop on any other build. See [version pins](how-it
 The [build workflow](../.github/workflows/build.yml) runs without a Steam account.
 It checks launcher syntax, compiles the three plugins and runs the following tests:
 
-- [C++ tests](../tests/PluginTests.cpp): team size, bot replacement, mode selection, rescue positions,
-  duplicate and stale player indices, and HUD spacing across five aspect ratios.
+- [C++ tests](../tests/PluginTests.cpp): team size, checkpoint capacity, bot replacement,
+  late joins, mode selection, rescue positions, duplicate and stale player indices,
+  chapter summary layout and HUD spacing across five aspect ratios.
 - [Launcher checks](../tests/test_launchers.py): Windows shortcut arguments and
   the settings in the shared host profile.
 - [Windows launcher tests](../tests/LauncherTests.cs): Steam libraries, guest and host
@@ -34,7 +35,7 @@ These checks require a separate game or server installation. They are not part o
 | Scenario | Verified behavior |
 | --- | --- |
 | Windows listen server | Both team sizes retained their player limit and HUD bindings after a chapter change. A local split-screen guest took over a bot and returned it on disconnect. |
-| No Mercy safe room | One Steam client and four or five bots went from Subway to Sewer via the checkpoint. All bots were restored by the game, not replaced by fresh spawns. Injured extra bots retained 77 health. |
+| No Mercy safe room | One Steam client and four or five bots went from Subway to The Sewer via the checkpoint. The game restored all four or five bots without replacements. With the team set to 77 HP before crossing, the local HUD showed 77 HP after loading and the bots showed matching, partially filled health bars. |
 | Portable Internet / VPN host | The packaged launcher started the Steam game on loopback for five and six survivors. On Apartments and Subway, the engine password matched the copied invite and the server query reported a protected game. LAN reported no password. The launcher removed its temporary plugin on exit. |
 | Windows dedicated server | One Steam client and four or five bots stayed on the survivor team across Subway and Rooftop. The respective finales had five and six rescue positions. The host profile was read back on both chapters. Both processes exited cleanly after a graceful shutdown. |
 | Rejoining an empty server | After the only Windows Steam client quit, the six-slot server hibernated and reset Subway to Apartments. The client rejoined directly and five bots filled the team again. |
@@ -42,6 +43,7 @@ These checks require a separate game or server installation. They are not part o
 | Team HUD | At 800×600 the bars wrapped into two rows. At 1280×720 and 1920×1080 five teammate bars fit alongside the local health display. |
 | Scoreboard | Tab displayed five or six survivor rows with names, portraits, health and medical items. |
 | Between chapters | The Subway checkpoint displayed five ranks and survivor panels at 1280×720 and six at 800×600, including the local player. |
+| After loading | In The Sewer, Tab showed the full roster in both runs. After closing Tab, all teammates were still on the HUD and the same bots were active. |
 | Finale support | The six stock finales supported six rescue positions. Death Toll requires the boat to spawn before positions can be counted. |
 | Linux direct connect | A Windows Steam client joined a password-protected six-slot Linux server. Five bots filled the team. |
 
