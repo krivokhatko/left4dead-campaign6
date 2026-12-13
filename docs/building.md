@@ -75,6 +75,9 @@ The script compiles the plugins, launcher and tests, then writes
 `build\Campaign6-Windows.zip`. No Steam login is needed.
 The second command verifies the ZIP against the build.
 
+CI runs the two parts separately, with `-Step Build` and then `-Step Package`.
+A [code-signing](code-signing.md) step for the launcher fits between them.
+
 ## Build the Linux plugin
 
 On x86-64 Ubuntu 24.04, run these commands from the source directory:
@@ -111,7 +114,9 @@ The installer uses the receipts to recognize its own files.
 Windows, Visual Studio 2022 (x86 MSVC tools, Windows SDK) and the source here.
 `eng/build.cmd` compiles and runs the C++ tests, then builds two 32-bit DLLs with
 the static Microsoft runtime. No network fetch, third-party DLL, package manager, code
-generator or precompiled mod library is involved.
+generator or precompiled mod library is involved. The resource compiler of the
+Windows SDK adds the product name and version to each DLL. The build reads the
+version from `src/launcher/Launcher.cs`.
 
 - The game uses `left4dead\addons\campaign6.dll`.
 - The separate server uses `left4dead\addons\campaign6_server.dll` in its own tree.

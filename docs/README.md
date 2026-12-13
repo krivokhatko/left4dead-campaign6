@@ -11,6 +11,7 @@
 | Host for friends in other homes | [Host over the Internet](playing.md#host-over-the-internet) |
 | Fix a message or a symptom | [Troubleshooting](troubleshooting.md) |
 | Check a download before I run it | [Verify a release](../SECURITY.md#verify-a-release) |
+| Know who signs the downloads and what Campaign6 sends | [Code signing policy](code-signing.md) |
 
 ## Run a server
 
@@ -44,7 +45,8 @@ Players only need the player ZIP. The standalone plugins are for custom installa
 
 Both ZIPs and all three plugins have [SHA-256 checksums](https://github.com/krivokhatko/left4dead-campaign6/releases/latest/download/SHA256SUMS)
 and GitHub build provenance. The Windows launcher targets .NET Framework 4.8
-and is not Windows code-signed. See [how to verify a download](../SECURITY.md#verify-a-release).
+and is not Windows code-signed yet. See [how to verify a download](../SECURITY.md#verify-a-release)
+and the [code signing policy](code-signing.md).
 
 [Release notes](https://github.com/krivokhatko/left4dead-campaign6/releases) are on the releases page.
 [`release.md`](release.md) is the text for the current release.

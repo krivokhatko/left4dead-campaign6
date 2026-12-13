@@ -12,9 +12,22 @@ FILES = {
     "README.txt": "src/launcher/README.txt",
     "LICENSE": "LICENSE",
 }
+# Code signing requires one product name and one product version in all files of a build.
+PRODUCT = "Campaign6"
+
+
+def version_text(name, data, key):
+    """Read one string of the version resource: key, zero padding, value."""
+    mark = (key + "\0").encode("utf-16le")
+    start = data.find(mark)
+    if start < 0:
+        raise ValueError(f"No {key} in {name}")
+    start += len(mark)
+    return data[start:start+128].decode("utf-16le", "replace").lstrip("\0").split("\0")[0]
 
 
 def check_pe(name, data):
+    """Check the format and the product name. Return the product version."""
     offset, = struct.unpack_from("<I", data, 60)
     if (data[:2] != b"MZ" or data[offset:offset+6] != b"PE\0\0L\x01"
             or data[offset+24:offset+26] != b"\x0b\x01"):
@@ -22,6 +35,9 @@ def check_pe(name, data):
     flags, = struct.unpack_from("<H", data, offset+22)
     if bool(flags & 0x2000) != name.endswith(".dll"):
         raise ValueError(f"Wrong DLL flag: {name}")
+    if version_text(name, data, "ProductName") != PRODUCT:
+        raise ValueError(f"Wrong product name: {name}")
+    return version_text(name, data, "ProductVersion")
 
 
 def verify(path, compare_build=False, plugins=False):
@@ -29,12 +45,13 @@ def verify(path, compare_build=False, plugins=False):
         prefix = "Campaign6-Windows/"
         if sorted(package.namelist()) != sorted(prefix + name for name in FILES):
             raise ValueError("Unexpected, missing or duplicate files in the Windows package")
+        versions = set()
         for name, source in FILES.items():
             data = package.read(prefix + name)
             if compare_build and data != (ROOT / source).read_bytes():
                 raise ValueError(f"{name} differs from the build")
             if name.endswith((".exe", ".dll")):
-                check_pe(name, data)
+                versions.add(check_pe(name, data))
             elif not data.strip():
                 raise ValueError(f"Empty file: {name}")
             print(sha256(data).hexdigest(), name)
@@ -47,10 +64,13 @@ def verify(path, compare_build=False, plugins=False):
             if (path.parent / "campaign6.dll").read_bytes() != client:
                 raise ValueError("Standalone client differs from the player ZIP")
             server = (path.parent / "campaign6_server.dll").read_bytes()
-            check_pe("campaign6_server.dll", server)
+            versions.add(check_pe("campaign6_server.dll", server))
             if server == client:
                 raise ValueError("Server DLL is a copy of the client")
             print(sha256(server).hexdigest(), "campaign6_server.dll")
+        if len(versions) != 1 or not all(versions):
+            raise ValueError(f"Product versions differ or are empty: {sorted(versions)}")
+        print(PRODUCT, versions.pop())
 
 
 if __name__ == "__main__":

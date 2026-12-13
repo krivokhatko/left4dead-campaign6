@@ -62,6 +62,7 @@ If possible test both 5 and 6 slots, a player joining late, a chapter change and
 - `src/plugin/campaign.hpp`, `layout.hpp`, `finale.hpp`: team rules, panel layout and rescue positions. Test changes in `tests/PluginTests.cpp`.
 - `src/plugin/plugin.cpp`, `checkpoint.hpp`, `source.hpp`, `build.hpp`, `linux_build.hpp`: engine integration and build checks. Revalidate layouts on a new build. Never change hashes alone.
 - `src/plugin/hud.hpp`, `scoreboard.hpp`, `transition.hpp`, `tick.hpp`: Windows UI. Guest mode must not change server rules.
+- `src/plugin/version.rc`: product name and version of the two DLLs. The build takes the version from `src/launcher/Launcher.cs`.
 - `src/launcher/`: Steam library detection and invite validation. Its plugin must not replace the source installation.
 
 ### Documentation map
@@ -75,6 +76,7 @@ Keep each page for its reader. Put technical details in the pages for hosts and 
 | [`docs/troubleshooting.md`](docs/troubleshooting.md) | Players and hosts | Messages and symptoms with their fixes |
 | [`docs/dedicated-server.md`](docs/dedicated-server.md) | Server administrators | Windows and Linux servers, host settings, console commands |
 | [`docs/how-it-works.md`](docs/how-it-works.md), [`building.md`](docs/building.md), [`testing.md`](docs/testing.md) | Developers | Internals, builds, supported game builds and tests |
+| [`docs/code-signing.md`](docs/code-signing.md) | Players and maintainers | Code signing policy: status, team roles and privacy policy |
 | [`docs/release.md`](docs/release.md) | Maintainers | Text of the current release |
 
 ## Pull requests
@@ -84,6 +86,6 @@ Keep each change focused. Explain the player-visible effect, what you tested and
 ## Publishing a release
 
 1. Run [Build](.github/workflows/build.yml) on the reviewed source. Both platforms compile from source on pushes to `main` and pull requests. Inspect the Linux build log and independently hash `campaign6_server.so` from the `linux-server` artifact.
-2. Update the SHA-256 in [eng/linux-release.sha256](eng/linux-release.sha256) from the reviewed Linux build, the assembly version in `src/launcher/Launcher.cs` and [release notes](docs/release.md). In the release notes, link to the documentation pages of the new tag. Confirm the next CI build still matches the pin. Never take the pin from an untrusted download.
+2. Update the SHA-256 in [eng/linux-release.sha256](eng/linux-release.sha256) from the reviewed Linux build, the assembly version in `src/launcher/Launcher.cs` and [release notes](docs/release.md). The two DLLs take their version from the launcher. In the release notes, link to the documentation pages of the new tag and keep the line about the [code signing policy](docs/code-signing.md). Confirm the next CI build still matches the pin. Never take the pin from an untrusted download.
 3. Push a new `vMAJOR.MINOR.PATCH` tag at that commit. The release job requires both builds from the same run, checks the tag against the launcher version, verifies the Linux digest, compares the player ZIP to the standalone client and checks plugin exports. It archives tracked source, writes `SHA256SUMS`, attests all five files and verifies their provenance before publishing.
 4. Confirm the [download links](docs/README.md#release-files) and [attestations](SECURITY.md#verify-a-release). Verify the source ZIP contains the build scripts and [Linux server checksums](server/valve.sha256).

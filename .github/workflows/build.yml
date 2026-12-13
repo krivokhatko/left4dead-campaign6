@@ -30,9 +30,14 @@ jobs:
           }
       - name: Test Windows shortcuts and the shared host profile
         run: python -m unittest discover -v
-      - name: Build both DLLs, test the launcher and package the player ZIP
+      - name: Build both DLLs and the launcher, then run the launcher tests
         shell: powershell
-        run: .\eng\Package-Windows.ps1
+        run: .\eng\Package-Windows.ps1 -Step Build
+      # A code-signing step for build\windows-release\Campaign6.exe fits here.
+      # See docs/code-signing.md.
+      - name: Package the player ZIP
+        shell: powershell
+        run: .\eng\Package-Windows.ps1 -Step Package
       - name: Verify player ZIP and standalone plugins against this build
         run: python tests/check_package.py build/Campaign6-Windows.zip --compare-build --plugins
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

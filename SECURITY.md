@@ -27,5 +27,6 @@ gh attestation verify .\campaign6_server.so --repo krivokhatko/left4dead-campaig
 ```
 
 This verifies the build origin. It is not a Windows Authenticode signature
-or a guarantee of safety. If you prefer not to run unsigned binaries, review
-and [build the source](docs/building.md).
+or a guarantee of safety. The Windows files are not code-signed yet. See the
+[code signing policy](docs/code-signing.md). If you prefer not to run unsigned
+binaries, review and [build the source](docs/building.md).

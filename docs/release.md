@@ -29,6 +29,8 @@
 
 GitHub Actions builds the plugins from source and verifies build provenance for all five downloads. Windows binaries do not have an Authenticode signature. The player ZIP contains no Valve game files.
 
+**Code signing policy:** the files of this release are not code-signed. Campaign6 plans to sign later releases through the SignPath Foundation. See the [code signing policy](https://github.com/krivokhatko/left4dead-campaign6/blob/main/docs/code-signing.md).
+
 **Compatibility:** Steam client 26742518 and SRCDS 26742533. Use private direct connections with trusted friends. Custom sessions run with `-insecure` (VAC off). Not for Left 4 Dead 2 or public matchmaking.
 
 [Hosting guide](https://github.com/krivokhatko/left4dead-campaign6/blob/v1.5.0/docs/guide.md) · [Linux server](https://github.com/krivokhatko/left4dead-campaign6/blob/v1.5.0/docs/guide.md#linux-dedicated-server) · [Support development](https://donatello.to/hw-pass)

@@ -36,7 +36,8 @@ It checks launcher syntax, compiles the three plugins and runs the following tes
   plugin identity and safe removal. The form tests use a simulated game,
   clipboard and browser.
 - [Package checks](../tests/check_package.py): ZIP contents, x86 executable format,
-  launcher-to-plugin hash matching and standalone DLLs. On a release tag the
+  launcher-to-plugin hash matching, standalone DLLs, and one product name and
+  version in all Windows files. On a release tag the
   workflow checks the Linux pin and verifies provenance for all five files.
 
 See [local checks](../CONTRIBUTING.md#local-checks) for build commands.
