@@ -8,7 +8,7 @@ The current release and `main` are maintained. Game compatibility is specific to
 - The launcher accepts only IPv4 invites and disposable Campaign6 codes. The code is passed to the game in its command line. Never use a personal password.
 - These are private, direct-connect games with VAC disabled. Play only with people you trust. A password is not a firewall.
 - Remove invitation codes, player names, Steam IDs and IP addresses from reports. Never attach dumps, credentials, raw console logs or private server settings.
-- For a leaked Internet / VPN invite, exit the host game and launch again for a fresh code.
+- For a leaked Internet invite, exit the host game and launch again for a fresh code.
 
 ## Verify a release
 

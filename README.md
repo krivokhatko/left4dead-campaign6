@@ -66,15 +66,15 @@ If the game shows a password that is already filled in, click **OK**. The game d
 
 ### Host a game
 
-1. Open **Campaign6.exe**. Select **Host on LAN** if your friends are on your home network. Select **Host via Internet / VPN** if they are not.
+1. Open **Campaign6.exe**. Select **Host on LAN** if your friends are on your home network. Select **Host via Internet** if they are not, and type your public IPv4 address.
 2. Pick a campaign and a team of five or six. The team includes you. Then start the game.
-3. When the map loads, open the launcher from the taskbar. Select **Copy invite** and send the full line to your friends.
+3. The launcher copies the invite when the game starts. Paste it into a message to your friends. They can join when the map has loaded.
 
 | Join a game | Host a game |
 |---|---|
-| <img src="docs/media/launcher-join.png" alt="Campaign6 launcher, Join a game tab, with the Server invite field"> | <img src="docs/media/launcher-internet.png" alt="Campaign6 launcher, Host via Internet / VPN tab, with a campaign, a team of six and a VPN address selected"> |
+| <img src="docs/media/launcher-join.png" alt="Campaign6 launcher, Join a game tab, with the Server invite field"> | <img src="docs/media/launcher-internet.png" alt="Campaign6 launcher, Host via Internet tab, with a campaign, a team of six and a public address"> |
 
-**Friends in a different home?** They must be able to reach your PC. Put everyone on the same VPN and select the VPN address in the launcher. Or type a public address that already forwards UDP port 27015 to your PC. The launcher makes a new password for each Internet game and puts it in the invite. It does not change your router or firewall. See [host over the Internet or a VPN](docs/playing.md#host-over-the-internet-or-a-vpn).
+**Friends in a different home?** They must be able to reach your PC on UDP port 27015. Usually this means port forwarding on your router. The launcher makes a new password for each Internet game and puts it in the invite. It does not change your router or firewall. See [host over the Internet](docs/playing.md#host-over-the-internet).
 
 ## Good to know
 
@@ -131,7 +131,7 @@ The original game has four character models. The extra slots reuse Zoey, then Lo
 <details>
 <summary><b>Do I need to forward a port?</b></summary>
 
-Not on a LAN. For an Internet game, use a routed VPN or a host that your friends can already reach on UDP port 27015. The launcher does not change router or firewall settings.
+Not on a LAN. For an Internet game, yes, unless your friends can already reach your PC on UDP port 27015. The launcher does not change router or firewall settings.
 
 </details>
 
@@ -145,7 +145,7 @@ No. Campaign6 supports the Campaign mode of the original Left 4 Dead (Steam app 
 <details>
 <summary><b>What happens when Valve updates the game?</b></summary>
 
-Campaign6 checks the version of the game before it changes anything. If the launcher shows **Unsupported Steam build**, it starts nothing, and the stock game continues to work from Steam. Look for a new [Campaign6 release](https://github.com/krivokhatko/left4dead-campaign6/releases/latest) or [report the build](https://github.com/krivokhatko/left4dead-campaign6/issues/new/choose).
+Campaign6 checks the version of the game before it changes anything. If the launcher shows **Unsupported Steam build**, it starts nothing, and the stock game continues to work from Steam. The message has a link to the newest [Campaign6 release](https://github.com/krivokhatko/left4dead-campaign6/releases/latest). If there is no new release, [report the build](https://github.com/krivokhatko/left4dead-campaign6/issues/new/choose).
 
 </details>
 

@@ -22,14 +22,19 @@ independent Steam accounts is still on the [test list](#limits).
 The [build workflow](../.github/workflows/build.yml) runs without a Steam account.
 It checks launcher syntax, compiles the three plugins and runs the following tests:
 
+- [Documentation check](../tests/check_links.py): relative links, images and
+  heading anchors in the Markdown pages, and repository links in the issue
+  templates. A link must point to a file that Git tracks, with the same letter case.
 - [C++ tests](../tests/PluginTests.cpp): team size, checkpoint capacity, bot replacement,
   late joins, mode selection, rescue positions, duplicate and stale player indices,
   chapter summary layout and HUD spacing across five aspect ratios.
 - [Launcher checks](../tests/test_launchers.py): Windows shortcut arguments and
   the settings in the shared host profile.
 - [Windows launcher tests](../tests/LauncherTests.cs): Steam libraries, guest and host
-  arguments, password rotation, adapter selection, edited invites, failed launches,
-  plugin identity and safe removal. The form tests use a simulated game and clipboard.
+  arguments, password rotation, adapter selection, the invite copied at launch,
+  edited invites, failed launches, the update link for an unsupported build,
+  plugin identity and safe removal. The form tests use a simulated game,
+  clipboard and browser.
 - [Package checks](../tests/check_package.py): ZIP contents, x86 executable format,
   launcher-to-plugin hash matching and standalone DLLs. On a release tag the
   workflow checks the Linux pin and verifies provenance for all five files.
@@ -44,7 +49,7 @@ These checks require a separate game or server installation. They are not part o
 | --- | --- |
 | Windows listen server | Both team sizes retained their player limit and HUD bindings after a chapter change. A local split-screen guest took over a bot and returned it on disconnect. |
 | No Mercy safe room | One Steam client and four or five bots went from Subway to The Sewer via the checkpoint. The game restored all four or five bots without replacements. With the team set to 77 HP before crossing, the local HUD showed 77 HP after loading and the bots showed matching, partially filled health bars. |
-| Portable Internet / VPN host | The packaged launcher started the Steam game on loopback for five and six survivors. On Apartments and Subway, the engine password matched the copied invite and the server query reported a protected game. LAN reported no password. The launcher removed its temporary plugin on exit. |
+| Portable Internet host | The packaged launcher started the Steam game on loopback for five and six survivors. On Apartments and Subway, the engine password matched the copied invite and the server query reported a protected game. LAN reported no password. The launcher removed its temporary plugin on exit. |
 | Windows dedicated server | One Steam client and four or five bots stayed on the survivor team across Subway and Rooftop. The respective finales had five and six rescue positions. The host profile was read back on both chapters. Both processes exited cleanly after a graceful shutdown. |
 | Rejoining an empty server | After the only Windows Steam client quit, the six-slot server hibernated and reset Subway to Apartments. The client rejoined directly and five bots filled the team again. |
 | Linux host profile | On local Linux SRCDS, both server sizes reported the configured values across a map change. With difficulty set only at startup, an in-game change from Hard or Impossible to Easy carried over to Rooftop. |
@@ -79,7 +84,7 @@ Extract the player ZIP and follow [host a game from your PC](playing.md#host-a-g
 For an end-to-end check, use a second Steam account on another PC. Confirm
 that a wrong code cannot join, then paste the full invite and confirm **OK**.
 Check `status` and the team HUD before and after a chapter change. Exit
-the host game, check that **Copy invite** is disabled on the Internet / VPN
+the host game, check that **Copy invite** is disabled on the **Host via Internet**
 tab, then start again and confirm the new invite has a different password.
 Do not post invites or raw logs.
 

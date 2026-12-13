@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using Campaign6;
@@ -21,40 +23,91 @@ internal static class LauncherTests
         throw new Exception("Expected " + typeof(T).Name);
     }
 
+    // An invisible form with a simulated game, clipboard and browser.
+    private static Launcher Open(string root, Func<string, string, Process> start, Action<string> copy, Action<string> page)
+    {
+        var ui = new Launcher(start, copy, page);
+        ui.ShowInTaskbar = false;
+        ui.Opacity = 0;
+        ui.StartPosition = FormStartPosition.Manual;
+        ui.Location = new Point(-10000, -10000);
+        ui.Show();
+        Application.DoEvents();
+        ui.SetGame(root);
+        return ui;
+    }
+
+    private static ComboBox Address(Launcher ui)
+    {
+        return ui.Controls.OfType<Panel>().SelectMany(p => p.Controls.OfType<ComboBox>())
+            .Single(b => b.AccessibleName == "Host address");
+    }
+
+    private static Button Copy(Launcher ui)
+    {
+        return ui.Controls.OfType<Panel>().SelectMany(p => p.Controls.OfType<Button>()).Single(b => b.Text == "Copy invite");
+    }
+
+    // A successful launch locks the form until the game exits. Use a new form for each case.
+    private static void CheckLaunchCopy(string root, Launcher.Mode mode, bool selected, bool busy)
+    {
+        string copied = null;
+        using (var process = Process.GetCurrentProcess())
+        using (var ui = Open(root, (folder, launch) => process, line => {
+            if (busy) throw new ExternalException("Simulated busy clipboard");
+            copied = line;
+        }, page => { }))
+        {
+            ui.SelectMode(mode);
+            var address = Address(ui);
+            address.Items.Clear();
+            address.Items.Add(new Game.Adapter("192.0.2.10", "Ethernet"));
+            address.SelectedIndex = selected ? 0 : -1;
+            var buttons = ui.Controls.OfType<Button>().ToList();
+            buttons.Single(b => b.Text == (mode == Launcher.Mode.Lan ? "Host campaign" : "Host with password")).PerformClick();
+            Check(buttons.All(b => !b.Enabled), "game started: " + mode);
+            Check((copied != null) == (selected && !busy), "invite at launch only with an address and a free clipboard: " + mode);
+            busy = false;
+            address.SelectedIndex = 0;
+            Copy(ui).PerformClick();
+            Check(copied != null && copied.EndsWith("connect 192.0.2.10:27015") &&
+                  copied.StartsWith("password ") == (mode == Launcher.Mode.Internet), "invite after launch: " + mode);
+        }
+    }
+
     private static void CheckForm(string root, bool preview)
     {
-        string copied = null, started = null;
-        bool fail = true;
+        string copied = null, started = null, opened = null;
+        // The test folder has no engine files: the first launch fails as an unsupported build.
+        Exception failure = null;
+        try { Game.VerifyGame(root); }
+        catch (InvalidOperationException error) { failure = error; }
+        Check(failure != null, "unsupported test folder");
         using (var process = Process.GetCurrentProcess())
-        using (var ui = new Launcher((folder, launch) => {
+        using (var ui = Open(preview ? @"C:\Steam\steamapps\common\left 4 dead" : root, (folder, launch) => {
             started = launch;
-            if (fail) throw new InvalidOperationException("Simulated launch failure");
+            if (failure != null) throw failure;
             return process;
-        }, line => copied = line))
+        }, line => copied = line, page => opened = page))
         {
-            ui.ShowInTaskbar = false;
-            ui.Opacity = 0;
-            ui.StartPosition = FormStartPosition.Manual;
-            ui.Location = new Point(-10000, -10000);
-            ui.Show();
-            Application.DoEvents();
-            ui.SetGame(preview ? @"C:\Steam\steamapps\common\left 4 dead" : root);
             var buttons = ui.Controls.OfType<Button>().ToList();
-            var panels = ui.Controls.OfType<Panel>();
-            var address = panels.SelectMany(p => p.Controls.OfType<ComboBox>()).Single(b => b.AccessibleName == "Host address");
-            var copy = panels.SelectMany(p => p.Controls.OfType<Button>()).Single(b => b.Text == "Copy invite");
+            var address = Address(ui);
+            var copy = Copy(ui);
+            var status = ui.Controls.OfType<LinkLabel>().Single();
             foreach (Launcher.Mode mode in Enum.GetValues(typeof(Launcher.Mode)))
             {
                 ui.SelectMode(mode);
                 if (mode != Launcher.Mode.Join)
                 {
                     address.Items.Clear();
-                    address.Items.Add(new Game.Adapter("192.0.2.10", mode == Launcher.Mode.Lan ? "Ethernet" : "VPN"));
+                    address.Items.Add(new Game.Adapter("192.0.2.10", "Ethernet"));
                     address.SelectedIndex = 0;
                     Check(copy.Enabled == (mode == Launcher.Mode.Lan), "only LAN can copy before launch");
                 }
                 if (preview)
                 {
+                    // An Internet host normally types a public address.
+                    if (mode == Launcher.Mode.Internet) address.Text = "203.0.113.25";
                     Application.DoEvents();
                     using (var image = new Bitmap(ui.Width, ui.Height))
                     {
@@ -70,6 +123,7 @@ internal static class LauncherTests
                 }
             }
             ui.SetGame(root);
+            Check(status.Links.Count == 0, "no link in a regular message");
             var play = buttons.Single(b => b.Text == "Host with password");
             address.SelectAll();
             address.SelectedText = "192.0.2.10; quit";
@@ -77,15 +131,24 @@ internal static class LauncherTests
             Check(started == null, "reject invalid address before launch");
             address.SelectedIndex = 0;
             Check(address.Text == address.Items[0].ToString(), "reselect an adapter after editing");
+            copied = null;
             play.PerformClick();
-            Check(started != null && !copy.Enabled, "no invite after failure");
+            Check(started != null && !copy.Enabled && copied == null, "no invite after failure");
+            Check(status.Links.Count == 1 && status.Text.Substring(status.Links[0].Start, status.Links[0].Length) == Game.UpdateHint,
+                "update link on an unsupported build");
+            typeof(LinkLabel).GetMethod("OnLinkClicked", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(status, new object[] { new LinkLabelLinkClickedEventArgs(status.Links[0]) });
+            Check(opened == Game.Releases, "the link opens the release page");
             string failed = started;
-            fail = false;
+            failure = null;
             play.PerformClick();
             Check(copy.Enabled && started != failed && buttons.All(b => !b.Enabled), "lock mode on success");
-            copy.PerformClick();
-            Check(Game.Join(copied).EndsWith(" +connect 192.0.2.10:27015"), "copy after successful launch");
+            Check(status.Links.Count == 0, "no link after a successful launch");
+            Check(copied != null && Game.Join(copied).EndsWith(" +connect 192.0.2.10:27015"), "copy the invite at launch");
             string original = copied;
+            copied = null;
+            copy.PerformClick();
+            Check(copied == original, "copy again without rotating code");
             address.SelectAll();
             address.SelectedText = "192.0.2.12:27100";
             copy.PerformClick();
@@ -173,6 +236,9 @@ internal static class LauncherTests
             File.WriteAllText(Path.Combine(root, @"left4dead\steam.inf"), "appID=500\n");
             Check(Game.FindGame(steam) == root, "Steam library detection");
             CheckForm(root, args.Contains("--preview"));
+            CheckLaunchCopy(root, Launcher.Mode.Lan, true, false);
+            CheckLaunchCopy(root, Launcher.Mode.Lan, true, true);
+            CheckLaunchCopy(root, Launcher.Mode.Internet, false, false);
             Reject<InvalidOperationException>(() => Game.VerifyGame(root));
             string target = Game.Target(root);
             string stock = Path.Combine(root, @"left4dead\addons\campaign6.dll");

@@ -141,13 +141,21 @@ A Valve update can change object layouts. If the check fails, keep playing norma
 through Steam until the interfaces and offsets have been revalidated. Merely changing
 the hashes is unsafe. [Report the new build](https://github.com/krivokhatko/left4dead-campaign6/issues/new/choose) instead.
 
+The launcher does not connect to the Internet to look for updates. Its message
+for an unsupported build has a link that opens the
+[latest release](https://github.com/krivokhatko/left4dead-campaign6/releases/latest)
+in the browser.
+
 ## Invitations
 
 - The portable launcher accepts a Campaign6 invite (`password CODE; connect IPv4:PORT`)
   or an IPv4 address with an optional `connect` prefix and port. It does not pass
   a raw invite or an arbitrary console command to the game.
-- Each Internet / VPN listen server gets a fresh disposable code. The code is
+- Each Internet listen server gets a fresh disposable code. The code is
   passed to the game on its command line.
+- When a host session starts with an address selected, the launcher copies
+  the invite to the clipboard. **Copy invite** copies it again, also for a
+  corrected address. The code does not change during the session.
 
 ## References, not dependencies
 

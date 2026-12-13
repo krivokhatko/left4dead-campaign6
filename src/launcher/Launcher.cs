@@ -21,7 +21,8 @@ namespace Campaign6
         private static readonly Color Orange = Color.FromArgb(255, 169, 100);
         internal enum Mode { Join, Lan, Internet }
         private readonly Button join, lan, internet, play, browse, copy;
-        private readonly Label path, status, hint;
+        private readonly Label path, hint;
+        private readonly LinkLabel status;
         private readonly Panel guest, server;
         private readonly TextBox invite;
         private readonly ComboBox campaign, team, addresses;
@@ -31,20 +32,21 @@ namespace Campaign6
         private Mode mode;
         private Game.HostSession session;
         private readonly Func<string, string, Process> startGame;
-        private readonly Action<string> copyText;
+        private readonly Action<string> copyText, openPage;
 
         [STAThread]
         private static void Main()
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            using (var launcher = new Launcher(Game.Start, Clipboard.SetText)) Application.Run(launcher);
+            using (var launcher = new Launcher(Game.Start, Clipboard.SetText, Game.OpenPage)) Application.Run(launcher);
         }
 
-        internal Launcher(Func<string, string, Process> startGame, Action<string> copyText)
+        internal Launcher(Func<string, string, Process> startGame, Action<string> copyText, Action<string> openPage)
         {
             this.startGame = startGame;
             this.copyText = copyText;
+            this.openPage = openPage;
             SuspendLayout();
             Text = "Campaign6  /  Left 4 Dead 1";
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -67,7 +69,7 @@ namespace Campaign6
 
             join = MakeButton(this, "Join a game", 28, 92, 156, 40);
             lan = MakeButton(this, "Host on LAN", 192, 92, 156, 40);
-            internet = MakeButton(this, "Host via Internet / VPN", 356, 92, 196, 40);
+            internet = MakeButton(this, "Host via Internet", 356, 92, 196, 40);
             join.Click += delegate { SelectMode(Mode.Join); invite.Focus(); };
             lan.Click += delegate { SelectMode(Mode.Lan); };
             internet.Click += delegate { SelectMode(Mode.Internet); };
@@ -100,7 +102,14 @@ namespace Campaign6
             play.Font = new Font("Segoe UI", 12, FontStyle.Bold);
             play.Click += delegate { Launch(); };
             AcceptButton = play;
-            status = Caption(this, "", 28, 344, 524, 49, 10, Muted, false);
+            // A label that can show one phrase of a message as a link.
+            status = Place(this, new LinkLabel { TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false,
+                Font = new Font("Segoe UI", 10), LinkColor = Lime, ActiveLinkColor = Cream,
+                LinkBehavior = LinkBehavior.AlwaysUnderline }, 28, 344, 524, 49);
+            status.LinkClicked += delegate(object sender, LinkLabelLinkClickedEventArgs e) {
+                try { this.openPage((string)e.Link.LinkData); }
+                catch (System.ComponentModel.Win32Exception) { Info("No browser found. Open " + Game.Releases, true); }
+            };
             Place(this, new Panel { BackColor = Slate }, 28, 402, 524, 1);
             Caption(this, "STEAM INSTALLATION", 28, 413, 390, 22, 9, Muted, true);
             path = Caption(this, "", 28, 436, 414, 29, 9, Cream, false);
@@ -180,14 +189,14 @@ namespace Campaign6
             if (mode != Mode.Join)
             {
                 bool online = mode == Mode.Internet;
-                hint.Text = online ? "Select your VPN address or type a reachable public IPv4 address." :
-                    "Share your LAN address after the map loads. No password.";
+                hint.Text = online ? "Select or type the IPv4 address that your friends can reach." :
+                    "The invite for this address is copied when the game starts. No password.";
                 addresses.Items.Clear();
                 addresses.DropDownStyle = online ? ComboBoxStyle.DropDown : ComboBoxStyle.DropDownList;
                 addresses.Text = "";
                 try { foreach (var adapter in Game.Addresses()) addresses.Items.Add(adapter); }
                 catch (System.Net.NetworkInformation.NetworkInformationException) { }
-                // A gateway adapter is a good LAN default, not necessarily the VPN.
+                // A gateway adapter is a good LAN default, not necessarily an Internet address.
                 if (!online && addresses.Items.Count > 0) addresses.SelectedIndex = 0;
             }
             UpdateCopy();
@@ -211,16 +220,21 @@ namespace Campaign6
         private void CopyInvite()
         {
             CheckExit();
-            if (!copy.Enabled) return;
+            if (copy.Enabled) WriteInvite();
+        }
+
+        // Also runs at launch: a host with an address can send the invite while the map loads.
+        private void WriteInvite()
+        {
             try
             {
                 string line = session == null ? Game.HostSession.Connect(HostAddress()) : session.Invite(HostAddress());
                 copyText(line);
-                Info(mode == Mode.Lan ? "Copied. Send the invite to friends on your LAN." :
-                    "Invite copied with the session password. Share it privately with your friends.", false);
+                Info(mode == Mode.Lan ? "Invite copied. Send it to friends on your LAN. They can join when the map has loaded." :
+                    "Invite copied with the session password. Send it privately. Friends can join when the map has loaded.", false);
             }
             catch (FormatException error) { Info(error.Message, true); }
-            catch (System.Runtime.InteropServices.ExternalException) { Info("Clipboard busy. Try again.", true); }
+            catch (System.Runtime.InteropServices.ExternalException) { Info("Clipboard busy. Select Copy invite to try again.", true); }
         }
 
         private void UpdateAction()
@@ -232,7 +246,11 @@ namespace Campaign6
         private void Info(string message, bool warning)
         {
             status.ForeColor = warning ? Orange : Muted;
+            status.Links.Clear();
             status.Text = message;
+            // Only the unsupported-build message offers the release page.
+            int at = message.IndexOf(Game.UpdateHint, StringComparison.Ordinal);
+            if (at >= 0) status.Links.Add(at, Game.UpdateHint.Length, Game.Releases);
         }
 
         internal void SetGame(string folder)
@@ -246,7 +264,7 @@ namespace Campaign6
         private void Ready()
         {
             if (root == null) Info("Select Browse and choose your Steam copy of left4dead.exe.", true);
-            else if (mode == Mode.Internet) Info("Each game gets a new password. Copy the invite after launch. Friends must be able to reach your PC on UDP 27015.", false);
+            else if (mode == Mode.Internet) Info("Each game gets a new password. Enter your address to get the invite when the game starts. Friends must be able to reach your PC on UDP 27015.", false);
             else if (mode == Mode.Lan && addresses.Items.Count == 0) Info("No LAN address found. Check your network and select Host on LAN again.", true);
             else Info("The launcher adds the team HUD for this session only. Play with trusted friends.", false);
         }
@@ -273,15 +291,16 @@ namespace Campaign6
                     new Game.HostSession(campaign.SelectedIndex, team.SelectedIndex == 0 ? 6 : 5, mode == Mode.Internet);
                 game = startGame(root, next == null ? Game.Join(invite.Text) : next.Arguments);
                 session = next;
+                // From here the game runs. Watch it first, so that no later step can skip the cleanup.
+                watcher.Start();
                 invite.Clear();
                 join.Enabled = lan.Enabled = internet.Enabled = browse.Enabled = play.Enabled = false;
                 invite.Enabled = campaign.Enabled = team.Enabled = false;
                 UpdateCopy();
                 play.Text = "Game running";
-                Info(mode == Mode.Internet ? "Once the map loads, choose or enter the address your friends can reach, then copy the private invite." :
-                    mode == Mode.Lan ? "Share the matching address with friends on your network." :
-                    "If the password is already filled in, click OK in the game.", false);
-                watcher.Start();
+                if (session == null) Info("If the password is already filled in, click OK in the game.", false);
+                else if (copy.Enabled) WriteInvite();
+                else Info("Select or type the address your friends can reach, then select Copy invite.", false);
                 WindowState = FormWindowState.Minimized;
             }
             catch (Exception error) { Info(error.Message, true); }

@@ -8,7 +8,7 @@
 | --- | --- |
 | Join a friend or host a game in three steps | [Start playing](../README.md#start-playing) |
 | Use every option of the launcher | [Player guide](playing.md) |
-| Host for friends in other homes | [Host over the Internet or a VPN](playing.md#host-over-the-internet-or-a-vpn) |
+| Host for friends in other homes | [Host over the Internet](playing.md#host-over-the-internet) |
 | Fix a message or a symptom | [Troubleshooting](troubleshooting.md) |
 | Check a download before I run it | [Verify a release](../SECURITY.md#verify-a-release) |
 

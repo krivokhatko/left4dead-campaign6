@@ -39,6 +39,7 @@ Start with a short branch from `main`. Run commands from the repository root.
 | Portable Windows player | `.\eng\Package-Windows.ps1` builds the plugins, runs C# launcher tests and assembles the ZIP. Verify with `python tests/check_package.py build/Campaign6-Windows.zip --compare-build --plugins`. |
 | C++ on Linux | `bash eng/build-linux.sh` runs the same tests and builds the i386 SRCDS plugin. Use Ubuntu 24.04 with `g++-multilib`. |
 | Windows shortcuts and host profile | `python -m unittest discover -v` (Python 3.10+, standard library). No Steam install required. |
+| Documentation | `python tests/check_links.py` checks relative links, images and heading anchors in a Git checkout. CI runs it on each push. |
 | Game integration | See [Windows tests](docs/testing.md#run-the-game-tests-on-windows) and [Linux tests](docs/testing.md#native-linux-build). These are optional, not part of CI. |
 
 If possible test both 5 and 6 slots, a player joining late, a chapter change and the last disconnect. For HUD changes, try 800×600 and 1280×720. Distinguish bots, split-screen players and independent Steam accounts in your report.
@@ -51,7 +52,7 @@ If possible test both 5 and 6 slots, a player joining late, a chapter change and
 | [`src/launcher/`](src/launcher) | Portable Windows launcher, icon, manifest and player instructions (C#, .NET Framework 4.8) |
 | [`eng/`](eng) | Build, package, install and host scripts, including [Start Dedicated Server.cmd](eng/Start%20Dedicated%20Server.cmd) |
 | [`server/`](server) | Shared host profile, welcome files and Valve checksums for Linux SRCDS |
-| [`tests/`](tests) | Plugin, launcher and package checks |
+| [`tests/`](tests) | Plugin, launcher, package and documentation checks |
 | [`tests/integration/`](tests/integration) | Optional tests against a real game or dedicated server |
 | [`docs/`](docs) | Guides, release notes and images |
 | `build/` (ignored) | Compiled plugins, player ZIP, install receipts, local server and test logs |

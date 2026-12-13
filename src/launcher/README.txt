@@ -16,23 +16,27 @@ host's commands there. Only use trusted invites and disposable game codes.
 A code supplied to the launcher is passed on the game process command line.
 
 HOST ON LAN
-Select Host on LAN, pick the campaign and team size, then Host campaign.
-Once the map loads, open the launcher from the taskbar and copy your
-LAN invite. Pick the address on the same network as your friends.
+Select Host on LAN and pick the campaign and team size. Check that the
+address is on the same network as your friends, then Host campaign.
+The launcher copies your LAN invite when the game starts. Send it to
+your friends. They can join when the map has loaded.
 LAN games have no password. Use only on a trusted network.
 
-HOST VIA INTERNET / VPN
-1. Select Host via Internet / VPN, pick a campaign and team size, then
-   Host with password. You count as one of the five or six survivors.
-2. Once the map loads, open the launcher from the taskbar. Choose the
-   VPN adapter shared with your friends or type a reachable public IPv4
-   address. You can include an external port, for example 192.0.2.10:27100.
-3. Select Copy invite. Send the whole line privately. It includes a new
-   password for this game. Copying again keeps the same password.
+HOST VIA INTERNET
+1. Select Host via Internet and pick a campaign and team size. You count
+   as one of the five or six survivors.
+2. Type the public IPv4 address that your friends can reach. You can
+   include an external port, for example 192.0.2.10:27100.
+3. Select Host with password. The launcher copies the invite when the
+   game starts. Send the whole line privately. It includes a new
+   password for this game. Friends can join when the map has loaded.
+
+To copy an invite again or to change the address, open the launcher
+from the taskbar and select Copy invite. This keeps the same password.
 
 Friends must be able to reach your PC on UDP 27015. The address changes
-the invite only. The launcher does not set up a VPN or change router or
-firewall settings. Exiting the game ends the session for everyone.
+the invite only. The launcher does not change router or firewall
+settings. Exiting the game ends the session for everyone.
 
 EXIT
 Quit the game normally. The launcher removes its temporary plugin from

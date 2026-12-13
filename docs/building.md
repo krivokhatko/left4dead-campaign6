@@ -47,7 +47,7 @@ For the standalone server, see [install the Windows dedicated server](dedicated-
 
 ## Start a game from PowerShell
 
-For LAN and password-protected Internet / VPN play, the [portable launcher](playing.md#host-a-game-from-your-pc)
+For LAN and password-protected Internet play, the [portable launcher](playing.md#host-a-game-from-your-pc)
 is enough. With the source plugin installed, `eng/Campaign6.ps1` also lets you
 choose a specific chapter or local port. **eng/Start Dedicated Server.cmd** calls `eng/Dedicated.ps1`.
 

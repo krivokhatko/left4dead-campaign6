@@ -10,7 +10,7 @@ This page shows each option of the launcher.
 | --- | --- |
 | Join a friend | [Join a game](#join-a-game) |
 | Play with friends on my home network | [Host on a LAN](#host-on-a-lan) |
-| Play with friends in other homes | [Host over the Internet or a VPN](#host-over-the-internet-or-a-vpn) |
+| Play with friends in other homes | [Host over the Internet](#host-over-the-internet) |
 | Know what the game shows with five or six survivors | [What changes on screen](#what-changes-on-screen) |
 | Update or remove Campaign6 | [Exit, update and remove](#exit-update-and-remove) |
 
@@ -72,46 +72,50 @@ ends the session for everyone. To keep a game online without you, use a
 [dedicated server](dedicated-server.md).
 
 1. Start Steam and sign in. Close Left 4 Dead. Open **Campaign6.exe**.
-2. Select **Host on LAN** or **Host via Internet / VPN**.
+2. Select **Host on LAN** or **Host via Internet**.
 3. Pick a campaign and a team of five or six survivors, including yourself.
-4. Select **Host campaign** or **Host with password**. The launcher minimizes
-   and the game starts.
-5. Wait for the map and the extra survivors. Then open the launcher from the taskbar.
-6. Choose the address that your friends can reach and select **Copy invite**.
-7. Send the entire line to your friends privately. They paste it in
-   [Join a game](#join-a-game).
+4. Make sure that the address field shows the address that your friends can
+   reach. See [LAN](#host-on-a-lan) or [Internet](#host-over-the-internet).
+5. Select **Host campaign** or **Host with password**. The game starts. The
+   launcher minimizes and copies the invite to the clipboard.
+6. Paste the invite into a private message to your friends. Send the entire line.
+7. Wait for the map and the extra survivors. Your friends can then paste the
+   invite in [Join a game](#join-a-game).
 
-| Host on LAN | Host via Internet / VPN |
+To copy the invite again, or to use a different address, open the launcher
+from the taskbar. Choose the address and select **Copy invite**.
+
+| Host on LAN | Host via Internet |
 | --- | --- |
-| <img src="media/launcher-host.png" alt="Host on LAN with an Ethernet adapter selected"> | <img src="media/launcher-internet.png" alt="Host via Internet / VPN with a VPN adapter selected"> |
+| <img src="media/launcher-host.png" alt="Host on LAN with an Ethernet adapter selected"> | <img src="media/launcher-internet.png" alt="Host via Internet with a public address in the address field"> |
 
 ### Host on a LAN
 
-Use this mode for friends on the same home network. Pick the Ethernet or
-Wi-Fi adapter of the shared network and ignore virtual adapters.
+Use this mode for friends on the same home network. The launcher selects the
+first address of your network. If the list has more than one address, pick the
+Ethernet or Wi-Fi adapter of the shared network and ignore virtual adapters.
 A LAN game has no password, so use this mode only on a network that you trust.
 A LAN address does not work across the Internet.
 
-### Host over the Internet or a VPN
+### Host over the Internet
 
-Your friends must be able to reach your PC on **UDP port 27015**.
-Use one of these two methods:
+Your friends must be able to reach your PC on **UDP port 27015**. Usually this
+means that your router forwards this port to your PC.
 
-| Method | Address to use |
-| --- | --- |
-| **Routed VPN.** Everyone connects to the same VPN. | Pick your VPN adapter, not your home Wi-Fi address. |
-| **Public address.** Your router already forwards the game port to your PC. | Type your reachable public IPv4 address. If the port mapping uses a different external port, include it, for example `192.0.2.10:27100`. |
+Type your reachable public IPv4 address in the address field before you start
+the game. If the port mapping uses a different external port, include it, for
+example `192.0.2.10:27100`.
 
-The launcher makes a new game-only password each time you start an
-Internet / VPN game. The password is in the invite that you copy, not in the
-address field. You can correct the address and copy again. This does not
-restart the game or change the password. If an invite leaks, exit the game
-and start a new session.
+The launcher makes a new game-only password each time you start an Internet
+game. The password is in the invite, not in the address field. If the address
+field is empty when the game starts, the launcher copies no invite. Open the
+launcher from the taskbar, type the address and select **Copy invite**. You can
+also correct the address and copy again. This does not restart the game or
+change the password. If an invite leaks, exit the game and start a new session.
 
 The address and the optional external port change the invite only. The
-launcher does not look up your public IP address, set up a VPN, forward ports
-or change firewall rules. If friends cannot reach your PC directly, use a
-routed VPN.
+launcher does not look up your public IP address, forward ports or change
+firewall rules.
 
 ### During the game
 

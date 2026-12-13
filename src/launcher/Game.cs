@@ -26,6 +26,15 @@ namespace Campaign6
         internal static readonly string PluginName = "campaign6_play_" + Pins.Plugin.Substring(0, 12).ToLowerInvariant();
         private const string BaseArgs = "-steam -insecure -campaign6 -novid -nomaster";
         private static readonly string LoadPlugin = " +plugin_load left4dead/addons/" + PluginName;
+        // The launcher shows this phrase of the unsupported-build message as a link.
+        internal const string UpdateHint = "check for a Campaign6 update";
+        internal const string Releases = "https://github.com/krivokhatko/left4dead-campaign6/releases/latest";
+
+        internal static void OpenPage(string address)
+        {
+            // The shell opens the default browser. A reused browser returns no process.
+            using (Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })) { }
+        }
 
         internal static string Hash(string file)
         {
@@ -77,7 +86,7 @@ namespace Campaign6
                 string path = Path.Combine(root, file.Key);
                 if (!File.Exists(path) || Hash(path) != file.Value)
                     throw new InvalidOperationException("Unsupported Steam build (" + file.Key +
-                        "). Verify game files in Steam and check for a Campaign6 update.");
+                        "). Verify game files in Steam and " + UpdateHint + ".");
             }
         }
 
