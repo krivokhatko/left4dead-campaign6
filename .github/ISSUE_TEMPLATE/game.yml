@@ -23,7 +23,7 @@ body:
     id: version
     attributes:
       label: Campaign6 version and Steam build
-      placeholder: "v1.5.0, client 26742518, server 26742533"
+      placeholder: "v1.6.0, client 26742518, server 26742533"
     validations:
       required: true
   - type: input

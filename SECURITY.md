@@ -23,7 +23,7 @@ your filename and release tag in this example:
 ```powershell
 gh attestation verify .\campaign6_server.so --repo krivokhatko/left4dead-campaign6 `
   --signer-workflow krivokhatko/left4dead-campaign6/.github/workflows/build.yml `
-  --source-ref refs/tags/v1.5.0
+  --source-ref refs/tags/v1.6.0
 ```
 
 This verifies the build origin. It is not a Windows Authenticode signature
