@@ -210,7 +210,7 @@ namespace Campaign6
         internal static IEnumerable<Adapter> Addresses()
         {
             // LAN preselects the first address. Put adapters with a default gateway
-            // first: virtual switches and most VPN adapters have none.
+            // first: most virtual adapters have none.
             return NetworkInterface.GetAllNetworkInterfaces()
                 .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
                 .OrderByDescending(n => n.GetIPProperties().GatewayAddresses.Any(g =>

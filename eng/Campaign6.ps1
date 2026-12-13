@@ -41,7 +41,7 @@ if ($Action -eq 'Menu') {
     $selection = Read-Campaign6Menu
     $Map = $selection.Map
     $Players = $selection.Players
-    do { $network = Read-Host '1 LAN  /  2 Internet or routed VPN (password) [1]' } until (!$network -or $network -in '1','2')
+    do { $network = Read-Host '1 LAN  /  2 Internet (password) [1]' } until (!$network -or $network -in '1','2')
     $Internet = $network -eq '2'
 }
 $maps = @((Join-Path $game "maps\$Map.bsp"), (Join-Path $GameRoot "left4dead_dlc3\maps\$Map.bsp"))
@@ -66,7 +66,7 @@ if ($Internet) {
     $pass = [BitConverter]::ToString($bytes).Replace('-','').ToLowerInvariant()
     $flags += @('+sv_lan','0','+sv_password',$pass)
     Write-Host "Invite: password $pass; connect <reachable-host-IP>:$Port" -ForegroundColor Yellow
-    Write-Host 'Use a VPN address or an already reachable public address. No firewall/router settings changed.'
+    Write-Host 'Use an address that your friends can already reach. No firewall/router settings changed.'
     Write-Campaign6Addresses -Port $Port -Prefix "password $pass; "
 } else {
     $flags += @('+sv_lan','1')
