@@ -18,7 +18,7 @@ Nobody sits out. See every teammate’s health. Make room for everyone on the re
 </p>
 
 <p align="center">
-  <img src="docs/media/evacuation.svg" width="100%" alt="Illustration: six teammates reach the pickup point. Two more teammates join the four-person health display.">
+  <img src="docs/media/safe-room.svg" width="100%" alt="Illustration: a flashlight shows spray paint on a safe room wall. The paint reads SURVIVORS. The number 4 is crossed out and a red 6 is next to it. The team display shows six survivors.">
 </p>
 
 <p align="center">
