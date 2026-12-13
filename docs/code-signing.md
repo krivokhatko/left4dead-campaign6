@@ -2,25 +2,27 @@
 
 [Documentation](README.md) · [Verify a release](../SECURITY.md#verify-a-release) · [Security policy](../SECURITY.md)
 
-**Status:** Campaign6 releases are not code-signed yet. Signing starts when the
-[SignPath Foundation](https://signpath.org/) accepts the project into its program
-for open-source software. Until then, use the checksum and the build provenance to
+**Status:** Campaign6 releases are not code-signed. The project has no code-signing
+certificate. When you start `Campaign6.exe`, Windows can show **Windows protected
+your PC** with an unknown publisher. Use the checksum and the build provenance to
 [verify a download](../SECURITY.md#verify-a-release).
 
-For signed releases: free code signing provided by [SignPath.io](https://signpath.io/),
-certificate by [SignPath Foundation](https://signpath.org/).
+## Why the releases are not signed
 
-## What a signature tells you
-
-- **Publisher.** Windows shows SignPath Foundation as the publisher. The foundation
-  holds the certificate and its key. The project has no access to the key.
-- **Origin.** GitHub Actions builds the file from the source in this repository, on
-  runners that GitHub hosts. SignPath verifies this origin before it signs the file.
-- **Approval.** An approver of the project approves each release before it is signed.
-- **Own files only.** Only files that this project builds from its own source are
-  signed. Campaign6 does not sign or distribute Valve files.
+Free code signing for open-source software is for projects that already have wide
+public use. Examples are GitHub stars, contributors and independent articles or
+videos. Campaign6 is a new project and does not have this yet. The project plans to
+apply for free code signing later.
 
 The notes of each release state if its Windows files are signed.
+
+## What you can verify now
+
+- **Origin.** GitHub Actions builds each release from the source in this repository,
+  on runners that GitHub hosts. Each download has GitHub build provenance.
+- **Content.** Each release has a `SHA256SUMS` file for its downloads.
+- **Own files only.** The programs in a release are built from the source of this
+  project. Campaign6 does not distribute Valve files.
 
 ## Team roles
 

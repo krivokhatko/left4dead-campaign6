@@ -96,7 +96,7 @@ No. A guest can join with the stock game through the developer console. But the 
 <details>
 <summary><b>Is it safe to run?</b></summary>
 
-GitHub Actions builds each release from the public source in this repository. Each download has a SHA-256 checksum and GitHub build provenance, so you can [verify a download](SECURITY.md#verify-a-release) before you run it. The launcher is not Windows code-signed yet. See the [code signing policy](#code-signing-policy). If you prefer not to run unsigned programs, review and [build the source](docs/building.md).
+GitHub Actions builds each release from the public source in this repository. Each download has a SHA-256 checksum and GitHub build provenance, so you can [verify a download](SECURITY.md#verify-a-release) before you run it. The launcher is not Windows code-signed. See the [code signing policy](docs/code-signing.md). If you prefer not to run unsigned programs, review and [build the source](docs/building.md).
 
 </details>
 
@@ -177,10 +177,6 @@ Campaign6 is free and open source. If a sixth seat saved your game night, [suppo
 <a href="https://donatello.to/hw-pass"><img src="https://img.shields.io/badge/Donate%20on%20Donatello-%E2%99%A5-ffb000?style=for-the-badge&amp;labelColor=111c20" alt="Donate on Donatello"></a>
 
 A game report helps as much as a donation. [Tell us](https://github.com/krivokhatko/left4dead-campaign6/issues/new/choose) the chapter, the number of human players and how many made it onto the rescue vehicle. [Contributions](CONTRIBUTING.md) and [private security reports](SECURITY.md) are welcome.
-
-## Code signing policy
-
-Campaign6 releases are not code-signed yet. Signing starts when the SignPath Foundation accepts the project. For signed releases: free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). The full [code signing policy](docs/code-signing.md) has the team roles and the privacy policy.
 
 ## License
 
