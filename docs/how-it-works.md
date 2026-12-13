@@ -1,13 +1,43 @@
 # How it works
 
-[Documentation](README.md) · [Hosting guide](guide.md) · [Build from source](building.md) · [Tests](testing.md)
+[Documentation](README.md) · [Player guide](playing.md) · [Dedicated servers](dedicated-server.md) · [Build from source](building.md) · [Tests](testing.md)
 
 Campaign6 is one small Source server plugin, compiled three ways, and its launchers.
 It links no game SDK library, no copied engine code, no SourceMod and no Metamod.
 The plugin changes the game only in memory. It restores the stock settings when
 the map or the session ends.
 
+## In short
+
+- **In memory only.** The plugin raises the human slot count and lets the game
+  restore the whole team at a checkpoint. It uses map-local method tables,
+  without patching executable instructions or changing a Valve file on disk.
+- **Native panels.** The extra teammate bar and the extra scoreboard rows are
+  the game's own panels. No client resource is copied or replaced.
+- **Stock rescue vehicles.** In the six stock finales, the plugin adds one or
+  two rescue positions and attaches them to existing positions. Moving
+  vehicles carry them.
+- **Fail closed.** Windows builds check SHA-256 hashes of the game binaries.
+  The Linux plugin verifies loaded module build IDs. On an unfamiliar build
+  they change nothing.
+- **Nothing permanent.** The plugin restores the stock settings on shutdown.
+  The portable launcher removes its temporary plugin when the game exits.
+  No autoload file, no `autoexec.cfg` edit and no change to Steam launch options.
+
 ## The parts
+
+```mermaid
+flowchart LR
+    subgraph player["Each player · Windows"]
+        exe["Campaign6.exe"] --> game["Left 4 Dead 1<br>with the team HUD"]
+    end
+    subgraph host["One host · your choice"]
+        lan["Your PC<br>listen server"]
+        srcds["Windows PC<br>dedicated server"]
+        linux["Linux host<br>dedicated server"]
+    end
+    game -- "direct connect" --> host
+```
 
 | Part | Source | Runs in | Function |
 | --- | --- | --- | --- |
@@ -18,7 +48,7 @@ the map or the session ends.
 | Source scripts | [`Campaign6.ps1`](../eng/Campaign6.ps1), [`Dedicated.ps1`](../eng/Dedicated.ps1) | PowerShell | Install, check and start a listen server or a Windows dedicated server. |
 
 The launchers use the same [host profile](../server/campaign6.cfg).
-See [private Campaign settings](guide.md#private-campaign-settings).
+See [host settings](dedicated-server.md#host-settings).
 
 ## Loading
 

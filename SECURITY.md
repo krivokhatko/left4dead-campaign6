@@ -2,7 +2,7 @@
 
 Report security problems privately through [GitHub's vulnerability reporting form](https://github.com/krivokhatko/left4dead-campaign6/security/advisories/new) or email **krivokhatko@gmail.com**. Include the version, affected component, impact and a minimal reproduction that doesn't involve other players or real credentials. Please don't publish unresolved security issues in the public tracker.
 
-The current release and `main` are maintained. Game compatibility is specific to the [listed Steam builds](README.md#compatibility).
+The current release and `main` are maintained. Game compatibility is specific to the [listed Steam builds](docs/testing.md#supported-game-builds).
 
 - Use the official release or review and build the plugin yourself. Never disable antivirus, weaken Steam verification or skip the version checks to make it load.
 - The launcher accepts only IPv4 invites and disposable Campaign6 codes. The code is passed to the game in its command line. Never use a personal password.

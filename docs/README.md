@@ -2,39 +2,49 @@
 
 [← Project home](../README.md)
 
-## Play and host
+## Play
 
 | I want to… | Read |
 | --- | --- |
-| Join a friend or host on LAN, VPN or the Internet | [Quick start](../README.md#quick-start) |
-| Choose a host mode and run it | [Hosting guide](guide.md) |
-| Use an existing Linux server | [Linux dedicated server](guide.md#linux-dedicated-server) |
-| Know which settings the host applies | [Private Campaign settings](guide.md#private-campaign-settings) |
+| Join a friend or host a game in three steps | [Start playing](../README.md#start-playing) |
+| Use every option of the launcher | [Player guide](playing.md) |
+| Host for friends in other homes | [Host over the Internet or a VPN](playing.md#host-over-the-internet-or-a-vpn) |
 | Fix a message or a symptom | [Troubleshooting](troubleshooting.md) |
-| Verify a download | [Verify a release](../SECURITY.md#verify-a-release) |
+| Check a download before I run it | [Verify a release](../SECURITY.md#verify-a-release) |
 
-## Build and understand
+## Run a server
 
 | I want to… | Read |
 | --- | --- |
-| Compile the plugins and the launcher | [Build from source](building.md) |
+| Keep a game online without a host player | [Dedicated servers](dedicated-server.md) |
+| Use an existing Linux server | [Linux dedicated server](dedicated-server.md#linux-dedicated-server) |
+| Know which settings the host applies | [Host settings](dedicated-server.md#host-settings) |
+
+## Understand, build and contribute
+
+| I want to… | Read |
+| --- | --- |
 | Know what the plugin changes in the game | [How it works](how-it-works.md) |
-| See what is tested and what is not | [Compatibility and tests](testing.md) |
-| Change the code or publish a release | [Contributing](../CONTRIBUTING.md) |
+| Compile the plugins and the launcher | [Build from source](building.md) |
+| See the supported game builds and what is tested | [Compatibility and tests](testing.md) |
+| Change the code, find a file or publish a release | [Contributing](../CONTRIBUTING.md) |
 | Report a vulnerability | [Security policy](../SECURITY.md) |
 
-## Repository layout
+## Release files
 
-| Path | Contents |
+Players only need the player ZIP. The standalone plugins are for custom installations.
+
+| Download | Use it for |
 | --- | --- |
-| [`src/launcher/`](../src/launcher) | Portable Windows launcher, icon, manifest and player instructions (C#, .NET Framework 4.8) |
-| [`src/plugin/`](../src/plugin) | Game and dedicated server plugins: team rules, HUD, scoreboard, rescue positions and version checks (C++17) |
-| [`eng/`](../eng) | Build, package, install and host scripts, including [Start Dedicated Server.cmd](../eng/Start%20Dedicated%20Server.cmd) |
-| [`server/`](../server) | Shared host profile, welcome files and Linux server checksums |
-| [`tests/`](../tests) | Plugin, launcher and package checks |
-| [`tests/integration/`](../tests/integration) | Optional tests against a real game or dedicated server |
-| `docs/` | Guides, release notes and images |
-| `build/` (ignored) | Compiled plugins, player ZIP, install receipts, local server and test logs |
+| [**Campaign6-Windows.zip**](https://github.com/krivokhatko/left4dead-campaign6/releases/latest/download/Campaign6-Windows.zip) | Playing on Windows. Includes the launcher and client plugin. |
+| [**Campaign6-…-source.zip**](https://github.com/krivokhatko/left4dead-campaign6/releases/latest) | Full source, build scripts and dedicated server tools. |
+| [campaign6.dll](https://github.com/krivokhatko/left4dead-campaign6/releases/latest/download/campaign6.dll) | Standalone Windows client and listen-server plugin with HUD. |
+| [campaign6_server.dll](https://github.com/krivokhatko/left4dead-campaign6/releases/latest/download/campaign6_server.dll) | Windows dedicated server plugin. |
+| [campaign6_server.so](https://github.com/krivokhatko/left4dead-campaign6/releases/latest/download/campaign6_server.so) | [Linux i386 dedicated server plugin](dedicated-server.md#linux-dedicated-server). |
+
+Both ZIPs and all three plugins have [SHA-256 checksums](https://github.com/krivokhatko/left4dead-campaign6/releases/latest/download/SHA256SUMS)
+and GitHub build provenance. The Windows launcher targets .NET Framework 4.8
+and is not Windows code-signed. See [how to verify a download](../SECURITY.md#verify-a-release).
 
 [Release notes](https://github.com/krivokhatko/left4dead-campaign6/releases) are on the releases page.
 [`release.md`](release.md) is the text for the current release.

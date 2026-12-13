@@ -1,8 +1,8 @@
 # Build from source
 
-[Documentation](README.md) · [Hosting guide](guide.md) · [How it works](how-it-works.md) · [Tests](testing.md)
+[Documentation](README.md) · [Dedicated servers](dedicated-server.md) · [How it works](how-it-works.md) · [Tests](testing.md) · [Contributing](../CONTRIBUTING.md)
 
-Players do not need a build. The [portable download](../README.md#quick-start)
+Players do not need a build. The [portable download](../README.md#start-playing)
 includes the launcher and the client plugin. Build from source to use the
 PowerShell host launcher, to run a Windows dedicated server or to change the code.
 
@@ -43,11 +43,11 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 Steam libraries are found from the registry and app manifest. Use
 `-GameRoot '...\steamapps\common\left 4 dead'` if needed.
 
-For the standalone server, see [install the Windows dedicated server](guide.md#install-the-windows-dedicated-server).
+For the standalone server, see [install the Windows dedicated server](dedicated-server.md#install-the-windows-dedicated-server).
 
 ## Start a game from PowerShell
 
-For LAN and password-protected Internet / VPN play, the [portable launcher](guide.md#listen-server-host-and-join)
+For LAN and password-protected Internet / VPN play, the [portable launcher](playing.md#host-a-game-from-your-pc)
 is enough. With the source plugin installed, `eng/Campaign6.ps1` also lets you
 choose a specific chapter or local port. **eng/Start Dedicated Server.cmd** calls `eng/Dedicated.ps1`.
 
@@ -87,7 +87,7 @@ bash eng/build-linux.sh
 
 The script runs the C++ tests and builds `build/campaign6_server.so` for
 32-bit SRCDS. It does not install the server or start a game. See the
-[Linux hosting instructions](guide.md#linux-dedicated-server) and the
+[Linux hosting instructions](dedicated-server.md#linux-dedicated-server) and the
 [optional loopback test](testing.md#native-linux-build).
 
 ## Remove

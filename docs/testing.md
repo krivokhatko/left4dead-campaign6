@@ -1,6 +1,8 @@
 # Compatibility and tests
 
-[Documentation](README.md) · [Hosting guide](guide.md) · [How it works](how-it-works.md) · [Contributing](../CONTRIBUTING.md)
+[Documentation](README.md) · [Player guide](playing.md) · [Dedicated servers](dedicated-server.md) · [How it works](how-it-works.md) · [Contributing](../CONTRIBUTING.md)
+
+## Supported game builds
 
 | Component | Tested platform | Steam build |
 | --- | --- | --- |
@@ -8,6 +10,12 @@
 | Dedicated server (app 222840) | Windows x86, Linux i386 | `26742533` |
 
 The plugins and the launchers stop on any other build. See [version pins](how-it-works.md#version-pins).
+If a Steam update breaks compatibility, [report the build](https://github.com/krivokhatko/left4dead-campaign6/issues/new/choose)
+rather than editing the hashes.
+
+Five- and six-slot teams have been exercised with bots, including a Windows
+Steam client connected to a Linux server. A complete campaign with six
+independent Steam accounts is still on the [test list](#limits).
 
 ## Automated checks
 
@@ -50,7 +58,7 @@ These checks require a separate game or server installation. They are not part o
 ## Run the game tests on Windows
 
 Install from source first. See [Build from source](building.md). For the
-dedicated server test, also [install the server](guide.md#install-the-windows-dedicated-server).
+dedicated server test, also [install the server](dedicated-server.md#install-the-windows-dedicated-server).
 
 **Dedicated server and Steam client**
 
@@ -67,7 +75,7 @@ ignored `build\dedicated-test-*`.
 
 **Portable launcher**
 
-Extract the player ZIP and follow [host and join](guide.md#listen-server-host-and-join).
+Extract the player ZIP and follow [host a game from your PC](playing.md#host-a-game-from-your-pc).
 For an end-to-end check, use a second Steam account on another PC. Confirm
 that a wrong code cannot join, then paste the full invite and confirm **OK**.
 Check `status` and the team HUD before and after a chapter change. Exit
