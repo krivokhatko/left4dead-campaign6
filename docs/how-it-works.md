@@ -78,16 +78,22 @@ See [host settings](dedicated-server.md#host-settings).
 - The host sets the upper bound and value of `survivor_limit` to the selected size,
   reports matching visible slots and permits direct connections. While active,
   it sets both bounds of `sv_visiblemaxplayers` to that size so a late config
-  cannot advertise four slots while SRCDS hibernates. It restores the values,
-  bounds and original rules table on shutdown.
+  cannot advertise four slots while SRCDS hibernates. It also holds
+  `sv_allow_lobby_connect_only` at zero so that the first direct invite
+  still works after a late config. Pause or shutdown restores the original
+  values, bounds and rules table.
 - The plugin reads the roster four times per second. After a human is on the
   team, it waits for two matching samples on a fresh, living roster and six
   on retries or after a disconnect. It adds one bot at a time, up to the
   selected size. It waits for a free client record and never issues `sb_add`
   in the same poll as a takeover. After three failed additions it waits for
   a change such as a new arrival or room opening up in the client pool.
+  Human user IDs distinguish a new guest from the person who left, even
+  when the two samples have identical counts and occupied slots.
 - For a new guest, the plugin uses the game's `jointeam` and `spec_next`
-  commands, not a forced respawn. If that sequence fails, a new or rescued
+  commands, not a forced respawn. Dead bots count toward capacity but
+  cannot start a takeover. If the last live bot dies before confirmation,
+  the plugin waits for a live bot and starts again. A new or rescued
   live bot allows another attempt. The plugin compares game user IDs by
   slot so a replacement counts even when the total stays the same. An
   unchanged team does not trigger endless retries. Someone already observed

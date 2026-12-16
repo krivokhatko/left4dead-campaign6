@@ -25,8 +25,8 @@ It checks launcher syntax, compiles the three plugins and runs the following tes
 - [Documentation check](../tests/check_links.py): relative links, images and
   heading anchors in the Markdown pages, and repository links in the issue
   templates. A link must point to a file that Git tracks, with the same letter case.
-- [C++ tests](../tests/PluginTests.cpp): team size, checkpoint capacity, bot replacement,
-  late joins, simultaneous takeovers, a full client pool, mode selection, rescue positions, duplicate and stale player indices,
+- [C++ tests](../tests/PluginTests.cpp): team size, checkpoint capacity, bot and guest replacement,
+  late joins, dead bots, simultaneous takeovers, a full client pool, mode selection, rescue positions, duplicate and stale player indices,
   chapter summary layout and HUD spacing across five aspect ratios.
 - [Launcher checks](../tests/test_launchers.py): Windows shortcut arguments and
   the settings in the shared host profile.
@@ -46,6 +46,19 @@ See [local checks](../CONTRIBUTING.md#local-checks) for build commands.
 
 Reports about other plugins, including L4D2 reports, are test cases to investigate,
 not evidence that the same engine bug occurs in L4D1.
+
+### v1.7.1 review: direct joins, bot handoff and checkpoints
+
+| Report or changelog | What happened in Campaign6 |
+| --- | --- |
+| [Valve, March 2009: joining a dead survivor while another was alive](https://store.steampowered.com/oldnews/2337?l=english) | A related but different problem: v1.7.0 sent three takeover commands even with **no** live bots. The roster test now expects silence, including when the last bot dies just before confirmation. A rescue starts a fresh sequence. L4D1 still picks the bot. |
+| [MultiSlots: fifth player waiting or reconnecting](https://forums.alliedmods.net/archive/index.php/t-132408-p-2.html) | After three failed additions with four humans playing, a replacement spectator in the same slot got no attempts. The regression test swaps just the game user ID and checks a new, bounded set of attempts. It also checks that a new guest gets a fresh settling period. |
+| [SuperVersus: limits not updated](https://forums.alliedmods.net/printthread.php?t=92713&pp=40&page=31) and [MultiSlots: conflicting configuration](https://github.com/fbef0102/L4D1_2-Plugins/blob/master/l4dmultislots/readme.md) | The stock Linux console did not accept a direct `survivor_limit` override. But after activation, a config could set `sv_allow_lobby_connect_only 1` on a hibernating v1.7.0 server while the advertised count still looked right. The loopback test now challenges both settings for direct invites and advertised capacity on two maps, then checks that the host regains control on pause. |
+| [Valve, August 2017: items lost between levels](https://store.steampowered.com/news/31278/) and [MultiSlots: missing bot equipment](https://forums.alliedmods.net/archive/index.php/t-132408-p-2.html) | The checkpoint test now gives the local survivor pain pills in Subway and checks for them in the game's restore log on Sewer, before bot restoration. This case passed. It does not verify every item or ownership across several human players. |
+| [AutoTakeOver #97](https://github.com/fbef0102/L4D1_2-Plugins/issues/97) and [MultiSlots #58](https://github.com/fbef0102/L4D1_2-Plugins/issues/58) | The former describes a player already assigned by L4D2; the latter concerns competing slot plugins. Campaign6 leaves a player already on the team alone and does not load a second slot manager. |
+| [Valve, November 2026: remote crash fixes](https://store.steampowered.com/news/app/500) | The current Steam client and a fresh Linux dedicated server installation matched the supported builds. No compatibility pins changed. This check is not a security assessment of Valve's fixes. |
+
+### Earlier checks
 
 | Report | Campaign6 assessment |
 | --- | --- |
@@ -133,13 +146,15 @@ joining through Campaign6 starts split screen.
 ```
 
 Repeat with `-Players 5`. This separate loopback-only test temporarily enables
-the game's test commands, sets team health to 77, moves everyone out of the
-starting room and into the Subway exit, and closes the door. Unlike `changelevel`,
+the game's test commands, sets team health to 77, gives the host pain pills,
+moves everyone out of the starting room and into the Subway exit, and closes
+the door. Unlike `changelevel`,
 this exercises the game's checkpoint save and restore. The test checks the
 native restore log for every bot, rejects replacement bots on Sewer and checks
 both HUDs. It also requires the extra ranks to have names and scores and
-their footer panels to be visible. It does not compare individual inventory items. Keep the game in
-focus if possible: the test waits in game frames. Normal hosting and the
+their footer panels to be visible. It checks the host's pain pills during the
+restore, not every player's inventory. Keep the game in focus if possible:
+the test waits in game frames. Normal hosting and the
 `Smoke` test keep cheats off.
 
 A split-screen guest is **not** a second Steam account or proof of six remote
@@ -161,14 +176,15 @@ bash tests/integration/linux-smoke.sh /path/to/server /path/to/steamcmd
 
 The test verifies the [Valve checksums](../server/valve.sha256) before starting
 SRCDS on `127.0.0.1:27182`. Use a clean server with no other plugins: the test
-overrides the advertised limit, changes maps, then pauses plugin 0 to check
-that the original setting and bounds return. It writes its logs to `build/linux/`.
+tries to override the advertised limit and require a lobby on both maps, then
+pauses plugin 0 to check that the original settings and bounds return. It
+writes its logs to `build/linux/`.
 
 ## Limits
 
 A bot or a split-screen guest does not exercise an independent Steam connection.
 Five or six simultaneous human players, rejection of an extra player, direct play
-across multiple PCs on a Windows listen server, equipment persistence through a natural safe-room transition,
+across multiple PCs on a Windows listen server, per-player inventory beyond the host's test item,
 and full finale escapes and credit attribution remain unverified. Counting rescue
 positions does not establish who receives credit for escaping. The profile
 tests check live settings, not latency improvements on a particular network.

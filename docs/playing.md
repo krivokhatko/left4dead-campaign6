@@ -55,7 +55,8 @@ IPv6 addresses. For other commands, leave the field empty and select
 **Open game console**.
 
 You can be a spectator for a few seconds after you join. The game then gives
-you the survivor of a bot. If this does not occur, see
+you control of a bot. If all the bots are dead, you may have to wait for a
+rescue or the next chapter. If a live bot is available but you are still waiting, see
 [troubleshooting](troubleshooting.md#in-the-game).
 
 ### Join without Campaign6

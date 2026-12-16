@@ -30,7 +30,7 @@ Remove join codes, names, Steam IDs and IP addresses from the report.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| You are a spectator after you join | The game hands a bot to a new player after a few seconds. | Wait. If necessary, enter `jointeam 2`, then `spec_next` in your game console. This does not revive a dead survivor. |
+| You are a spectator after you join | The game needs a living bot for a takeover. | If all bots are dead, wait for a rescue or the next chapter. If a live bot is free, allow a few seconds. If necessary, enter `jointeam 2`, then `spec_next` in your game console. Neither command revives a survivor. |
 | Missing teammate on the HUD, or only four rows on Tab or between chapters | Stock clients and older plugins can have four-player displays. | Each player needs the updated **Campaign6.exe** package for the extended displays. Updating only the server won't change the guest's UI. |
 | Extra health bars appear one at a time on a new game | The server confirms the stock team, then adds one survivor at a time. | A fresh, healthy team usually fills within a second of the first four appearing. Retries and loading other players can take longer. If the full team is already playing, check that you joined with **Campaign6.exe**. |
 | Two survivors look the same | L4D1 has four character models. The extra slots reuse Zoey, then Louis. | Use the player names. |

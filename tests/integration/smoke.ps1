@@ -40,6 +40,7 @@ director_no_bosses 1
 nb_delete_all infected
 sb_stop 1
 ent_fire player sethealth 77
+give pain_pills
 ent_fire checkpoint_exit unlock
 ent_fire checkpoint_exit open
 setpos 3190 2930 40
@@ -83,9 +84,13 @@ alias c6close "ent_fire checkpoint_entrance unlock; ent_fire checkpoint_entrance
             @($chapterLog -match 'Survivor bot restored after map transition').Count -ne ($Players-1)) {
             throw 'Expected every bot to be restored, not a fresh replacement.'
         }
+        # The one human is restored before the bots. Require the test item
+        # in that window, not a later pickup from the new chapter.
         $checks = @('Network: IP 127\.0\.0\.1', $limits, $alone, 'Preparing player entities for changelevel',
                     "Transition: $Players ranks and survivor panels",
-                    'Level: l4d_hospital03_sewers', $limits, $alone, 'Stock settings restored')
+                    'Level: l4d_hospital03_sewers', $limits, 'Restoring player .+ after changelevel',
+                    'picked up item weapon_pain_pills at', "Preparing to restore $($Players-1) survivor bots",
+                    $alone, 'Stock settings restored')
     } else {
         $checks = @('Network: IP 127\.0\.0\.1', $limits, $alone)
         if ($SplitScreen) {

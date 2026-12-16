@@ -163,7 +163,9 @@ a host who plays.
 - `plugin_print` should list Campaign6. `status` should report **5 max** or **6 max**
   (also **3 max** on Linux), unreserved, and the port. Use `-c6players` to select
   the size, not `sv_visiblemaxplayers`: Campaign6 keeps the advertised limit in
-  sync with the team. The game's bot count in the header can be zero even when individual bot
+  sync with the team. While the plugin is active, it also keeps
+  `sv_allow_lobby_connect_only` at zero for direct invites, even if a later
+  config asks for a lobby. The game's bot count in the header can be zero even when individual bot
   entries are listed. Look for the `[Campaign6]` roster lines instead.
 - New arrivals may briefly spectate before taking over a bot. If necessary, enter
   `jointeam 2`, then `spec_next` from the guest console to complete a pending takeover.
