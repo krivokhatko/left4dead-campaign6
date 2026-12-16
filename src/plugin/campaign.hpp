@@ -40,15 +40,23 @@ struct Roster {
     // A slot can be reused between two polls. Track the current game user ID,
     // not the bot's model or name (both can repeat on the same team).
     std::array<int,33> liveBots{};
+    std::array<int,33> humanIds{};
     bool poolFull = false;
 
     void player(int slot, int user, bool fake, int team, bool dead) {
-        if (!fake) ++humans;
+        if (!fake) {
+            ++humans;
+            humanIds[slot] = user;
+        }
         if (team != 2) return;
         ++survivors;           // A dead player still owns their slot.
         if (fake) ++bots;
         if (!dead) ++alive;
         if (fake && !dead) liveBots[slot] = user;
+    }
+    bool hasLiveBot() const {
+        for (int id : liveBots) if (id) return true;
+        return false;
     }
     bool newLiveBot(const Roster& previous) const {
         for (int i = 1; i <= 32; ++i)
@@ -58,7 +66,7 @@ struct Roster {
     bool operator==(const Roster& r) const {
         return humans == r.humans && survivors == r.survivors &&
                bots == r.bots && alive == r.alive && liveBots == r.liveBots &&
-               poolFull == r.poolFull;
+               humanIds == r.humanIds && poolFull == r.poolFull;
     }
 };
 
@@ -74,14 +82,21 @@ struct Arrival {
         if (id != user) *this = Arrival{user};
         if (team >= 2) played = true;
         if (played) return nullptr;
+        // Dead bots still own slots, but cannot complete a live takeover.
+        // If the last one dies mid-sequence, start over after a rescue.
+        if (!roster.hasLiveBot()) {
+            waited = 0;
+            retry = false;
+            return nullptr;
+        }
         // Don't interrupt a staged takeover. Remember new opportunities even
         // on the last confirmation tick or while another guest has priority.
         if (waited >= 8 && roster.newLiveBot(previous)) retry = true;
-        if (!roster.bots || (waited == 22 && retry)) {
+        if (waited == 22 && retry) {
             waited = 0;
             retry = false;
         }
-        if (!roster.bots || !canIssue || waited == 22) return nullptr;
+        if (!canIssue || waited == 22) return nullptr;
         ++waited;
         if (waited == 8) return "jointeam 2";
         // L4D1 stages a takeover on the spectator team. spec_next is
@@ -105,7 +120,7 @@ public:
             // A new arrival can still need a slot after three failed adds.
             // Don't otherwise keep retrying against an unchanged roster.
             if (r.survivors != previous.survivors || r.humans != previous.humans ||
-                !r.alive || !r.humans || r.poolFull) attempts = 0;
+                r.humanIds != previous.humanIds || !r.alive || !r.humans || r.poolFull) attempts = 0;
             if (r.survivors >= capacity ||
                 (previous.survivors > vanilla && r.survivors < previous.survivors)) initial = false;
             previous = r;

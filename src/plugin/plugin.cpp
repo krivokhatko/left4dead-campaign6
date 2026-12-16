@@ -90,7 +90,7 @@ class Plugin final : public Callbacks {
     int* slots = nullptr;
     int oldSlots = 0, oldLimit = 0, oldVisible = 0, oldLobby = 0;
     float oldMax = 0;
-    ConVar::Bounds oldVisibleBounds{};
+    ConVar::Bounds oldVisibleBounds{}, oldLobbyBounds{};
     Rules rules;
     Checkpoint checkpoint;
 #if defined(CAMPAIGN6_DEDICATED) && defined(_WIN32)
@@ -134,24 +134,28 @@ class Plugin final : public Callbacks {
         oldVisible = visible->value;
         oldVisibleBounds = visible->bounds;
         oldLobby = lobby->value;
+        oldLobbyBounds = lobby->bounds;
         active = true;
         const float size = static_cast<float>(capacity);
         limit->bounds.maximum = size;
         limit->set(capacity);
         // server.cfg runs after activation. A hibernating SRCDS may not
-        // call GameFrame, so let the cvar itself clamp late overrides.
+        // call GameFrame. Keep both the advertised capacity and direct
+        // connections in effect even before the first guest joins.
         visible->bounds = {1,size,1,size};
         visible->set(capacity);
+        lobby->bounds = {1,0,1,0};
         lobby->set(0);
         *slots = capacity;
-        logMessage("[Campaign6] coop: humans=%d gameSlots=%d (was %d) survivor_limit=%d "
-                   "visible=%d lobbyOnly=%d clientPool=%d\n",
-                   humanLimit(), *slots, oldSlots, limit->value, visible->value, lobby->value, maxClients);
         if (humanLimit() != capacity || limit->value != capacity ||
             visible->value != capacity || lobby->value != 0) {
             logMessage("[Campaign6] Settings rejected; restoring stock rules.\n");
             deactivate();
+            return;
         }
+        logMessage("[Campaign6] coop: humans=%d gameSlots=%d (was %d) survivor_limit=%d "
+                   "visible=%d lobbyOnly=%d clientPool=%d\n",
+                   humanLimit(), *slots, oldSlots, limit->value, visible->value, lobby->value, maxClients);
         last = {};
         fill = {};
         arrivals = {};
@@ -169,6 +173,7 @@ class Plugin final : public Callbacks {
         limit->set(oldLimit);
         visible->bounds = oldVisibleBounds;
         visible->set(oldVisible);
+        lobby->bounds = oldLobbyBounds;
         lobby->set(oldLobby);
         logMessage("[Campaign6] Stock settings restored.\n");
     }

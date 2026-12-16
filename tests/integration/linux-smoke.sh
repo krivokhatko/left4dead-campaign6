@@ -24,8 +24,9 @@ trap 'rm -f "$mod" "$cfg"' EXIT
 cat "$profile" >"$cfg"
 # Query effective settings on both maps without modifying server.cfg.
 awk 'NF && $1 != "//" {keys=keys $1 ";"} END {print "alias c6_check \"" keys "\""}' "$profile" >>"$cfg"
-# Simulate a late server.cfg overwriting the visible capacity after activation.
-echo 'alias c6_reset "sv_visiblemaxplayers 4;sv_visiblemaxplayers"' >>"$cfg"
+# Simulate a late server.cfg requiring a lobby and advertising four places.
+echo 'alias c6_reset "sv_visiblemaxplayers 4;sv_allow_lobby_connect_only 1;sv_visiblemaxplayers"' >>"$cfg"
+echo 'alias c6_paused "sv_visiblemaxplayers;sv_allow_lobby_connect_only;sv_allow_lobby_connect_only 1;sv_allow_lobby_connect_only"' >>"$cfg"
 # Keep Steam's per-run cache on the native Linux filesystem, not a WSL mount.
 home=$(mktemp -d /tmp/campaign6-test.XXXXXXXX)
 trap 'rm -f "$mod" "$cfg"; rm -rf -- "$home"' EXIT
@@ -40,20 +41,23 @@ for seats in 3 5 6; do
         -insecure -nomaster -campaign6 -ip 127.0.0.1 -port 27182 -c6players "$seats" \
         +sv_lan 1 +exec "${cfg##*/}" +mp_gamemode coop +plugin_load "${mod%.so}" \
         +map l4d_hospital02_subway +wait 36 +c6_reset +status +c6_check \
-        +changelevel l4d_hospital05_rooftop +wait 36 +status +c6_check \
-        +plugin_pause 0 +sv_visiblemaxplayers +quit </dev/null >"$log" 2>&1
+        +changelevel l4d_hospital05_rooftop +wait 36 +c6_reset +status +c6_check \
+        +plugin_pause 0 +c6_paused +quit </dev/null >"$log" 2>&1
     while read -r key value; do
-        [[ -z "$key" || "$key" == // ]] && continue
+        [[ -z "$key" || "$key" == // || "$key" == sv_allow_lobby_connect_only ]] && continue
         if [[ $(grep -Fc "\"$key\" = \"$value\"" "$log") -lt 2 ]]; then
             echo "Missing profile setting: $key $value" >&2
             exit 1
         fi
     done <"$profile"
     grep -q '^map *: l4d_hospital02_subway' "$log"
-    # The engine prints a clamped value as a float. Pausing the only
-    # plugin on this clean install must restore the unbounded default.
-    grep -Eq "^\"sv_visiblemaxplayers\" = \"$seats(\\.0+)?\"" "$log"
+    # Clamped values can print as floats. Pausing must restore the original
+    # values and allow the host to require a lobby again.
+    test "$(grep -Ec "^\"sv_visiblemaxplayers\" = \"$seats(\\.0+)?\"" "$log")" = 2
+    test "$(grep -Ec '^"sv_allow_lobby_connect_only" = "0(\.0+)?" .*min\. 0\.0+ max\. 0\.0+' "$log")" = 2
     grep -Eq '^"sv_visiblemaxplayers" = "-1"[[:space:]]*$' "$log"
+    grep -Eq '^"sv_allow_lobby_connect_only" = "0(\.0+)?" \( def\. "1" \)[[:space:]]*$' "$log"
+    grep -Eq '^"sv_allow_lobby_connect_only" = "1"[[:space:]]*$' "$log"
     grep -q '^map *: l4d_hospital05_rooftop' "$log"
     test "$(grep -c '^os *: Linux Dedicated' "$log")" = 2
     test "$(grep -c "^players .*($seats max).*unreserved" "$log")" = 2

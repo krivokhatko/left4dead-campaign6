@@ -34,13 +34,11 @@ static void testArrivals() {
         assert(cmd && !std::strcmp(cmd,"spec_next"));
     };
     quiet({},50);
-    assert(!tick(dead,false)); // another guest got this tick
-    join(dead);
-    quiet(dead,5);
-    confirm(dead);
-    quiet(dead,7);
-    confirm(dead);
-    quiet(dead,50);
+    quiet(dead,50); // humans alive, no living bot to take over
+    assert(!tick(live,false)); // another guest got this tick
+    join(live);
+    quiet(live,5);
+    quiet(dead,50); // last bot died on the confirmation poll
     join(live);
     quiet(live,5);
     confirm(live);
@@ -74,6 +72,27 @@ static void testArrivals() {
     for (int i = 0; i < 50; ++i) assert(!tick(i%2 ? dead : live)); // idle
     for (int i = 0; i < 7; ++i) assert(!guest.poll(11,0,live,live));
     assert(guest.poll(11,0,live,live)); // a different player reused the slot
+}
+static void testReplacementGuest() {
+    // A spectator disconnects and another arrives between two samples.
+    // Same client slot and same totals, but a different game user ID.
+    auto waiting = [](int user) {
+        Roster r;
+        for (int i = 1; i <= 4; ++i) r.player(i,10+i,false,2,false);
+        r.player(5,user,false,1,false);
+        return r;
+    };
+    Fill fill;
+    assert(additions(fill,waiting(15),100,5) == 3);
+    assert(!additions(fill,waiting(15),100,5));
+    assert(additions(fill,waiting(16),100,5) == 3);
+    assert(!additions(fill,waiting(16),100,5));
+
+    // Don't count a sample from the previous guest as a settled roster.
+    Fill fresh;
+    assert(!fresh.poll(waiting(15),5));
+    assert(!fresh.poll(waiting(16),5));
+    assert(fresh.poll(waiting(16),5));
 }
 static void testHud() {
     hud::Team team;
@@ -133,6 +152,7 @@ static void testHud() {
 int main() {
     testHud();
     testArrivals();
+    testReplacementGuest();
     for (int capacity : {3,5,6}) {
         for (int n = 0; n <= 18; ++n) {
             assert(checkpointCount(n, capacity, false) == n);
@@ -166,11 +186,16 @@ int main() {
     r.player(2, 8, true, 3, false);
     r.player(3, 9, false, 2, false);
     r.player(4, 10, true, 2, true);
-    assert((r == Roster{2,2,1,1}));
+    Roster expected{2,2,1,1};
+    expected.humanIds[1] = 7;
+    expected.humanIds[3] = 9;
+    assert(r == expected && !r.hasLiveBot());
     r.player(5, 11, true, 2, false);
-    Roster expected{2,3,2,2};
+    ++expected.survivors;
+    ++expected.bots;
+    ++expected.alive;
     expected.liveBots[5] = 11;
-    assert(r == expected);
+    assert(r == expected && r.hasLiveBot());
     assert(r.newLiveBot({}) && !Roster{}.newLiveBot(r));
     Fill f;
     assert(!additions(f, {0,4,4,4}));
