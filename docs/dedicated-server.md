@@ -2,8 +2,9 @@
 
 [Documentation](README.md) · [Player guide](playing.md) · [Troubleshooting](troubleshooting.md) · [Build from source](building.md)
 
-**A dedicated server does not take a player slot.** Five or six people can play,
-including you, and leaving the game doesn't normally stop the server. On the
+**A dedicated server does not take a player slot.** Choose five or six survivors
+on either platform, or three on Linux. Your slot is included in that number.
+Leaving the game doesn't normally stop the server. On the
 last disconnect, L4D1 can hibernate and reset the campaign; this is not a
 persistent save.
 
@@ -17,7 +18,7 @@ Most groups do not need this page. To play and host on one PC, use
 | [Windows dedicated server (SRCDS)](#windows-dedicated-server) | Source | **eng/Start Dedicated Server.cmd** | Paste `connect 127.0.0.2:27015` into **Campaign6.exe** for same-PC play, or use the LAN instructions |
 | [Linux dedicated server](#linux-dedicated-server) | Linux plugin | Load `campaign6_server.so` in SRCDS | Connect to the Linux host from **Campaign6.exe** |
 
-Five or six is the team size, not a minimum headcount. Bots fill the open slots.
+The team size is not a minimum headcount. Bots fill the open slots.
 Players connect directly, without a Steam lobby. They use **Campaign6.exe** from the
 [player ZIP](playing.md#before-you-start) for the expanded HUD, or stock L4D1
 for the original UI.
@@ -114,9 +115,9 @@ from a [verified release](../SECURITY.md#verify-a-release) or a
    -insecure -nomaster -campaign6 -c6players 6 +sv_lan 1 +mp_gamemode coop +plugin_load left4dead/addons/campaign6_server +map l4d_hospital01_apartment
    ```
 
-   Choose `-c6players 5` for a smaller team. A local Linux build from this checkout
-   also supports `-c6players 3`: bots cover vacancies, but there is no fourth survivor
-   when three people play. Load the plugin **before** the map.
+   Choose `-c6players 5` for five survivors or `-c6players 3` for a trio (Linux
+   v1.7.0 or later). A trio uses the stock HUD and bots cover vacancies, but there
+   is no fourth survivor when three people play. Load the plugin **before** the map.
    Check [the host console](#in-the-host-console) and connect to the server's LAN
    address from the Windows launcher. The LAN example does not set a password.
 
@@ -159,8 +160,10 @@ the supported game builds, not a generic Source or L4D2 command list.
 These checks apply to a dedicated server console and to the game console of
 a host who plays.
 
-- `plugin_print` should list Campaign6. `status` should report **5 max** or **6 max**, unreserved,
-  and the port. The game's bot count in the header can be zero even when individual bot
+- `plugin_print` should list Campaign6. `status` should report **5 max** or **6 max**
+  (also **3 max** on Linux), unreserved, and the port. Use `-c6players` to select
+  the size, not `sv_visiblemaxplayers`: Campaign6 keeps the advertised limit in
+  sync with the team. The game's bot count in the header can be zero even when individual bot
   entries are listed. Look for the `[Campaign6]` roster lines instead.
 - New arrivals may briefly spectate before taking over a bot. If necessary, enter
   `jointeam 2`, then `spec_next` from the guest console to complete a pending takeover.

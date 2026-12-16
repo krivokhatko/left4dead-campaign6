@@ -26,7 +26,7 @@ It checks launcher syntax, compiles the three plugins and runs the following tes
   heading anchors in the Markdown pages, and repository links in the issue
   templates. A link must point to a file that Git tracks, with the same letter case.
 - [C++ tests](../tests/PluginTests.cpp): team size, checkpoint capacity, bot replacement,
-  late joins, mode selection, rescue positions, duplicate and stale player indices,
+  late joins, simultaneous takeovers, a full client pool, mode selection, rescue positions, duplicate and stale player indices,
   chapter summary layout and HUD spacing across five aspect ratios.
 - [Launcher checks](../tests/test_launchers.py): Windows shortcut arguments and
   the settings in the shared host profile.
@@ -41,6 +41,20 @@ It checks launcher syntax, compiles the three plugins and runs the following tes
   workflow checks the Linux pin and verifies provenance for all five files.
 
 See [local checks](../CONTRIBUTING.md#local-checks) for build commands.
+
+## Reports from similar projects
+
+Reports about other plugins, including L4D2 reports, are test cases to investigate,
+not evidence that the same engine bug occurs in L4D1.
+
+| Report | Campaign6 assessment |
+| --- | --- |
+| [MultiSlots: fifth player stuck spectating](https://forums.alliedmods.net/printthread.php?t=132408&pp=40&page=12) | Reproduced two missed opportunities in the roster logic: a replacement bot with no change in the live count, and a rescue at the last confirmation. Both now allow another takeover sequence. A guest already seen playing on this map is left alone when idle. |
+| [SuperVersus: extra bots and idle handoff](https://forums.alliedmods.net/printthread.php?t=92713&pp=40&page=34) | Campaign6 counts dead survivors and existing bots. It could send a fill command on the same sample as a takeover or exhaust its retries before a fifth human arrived. Tests cover both, and the full client pool. No bot is kicked to make room. |
+| [SuperVersus: player limits not updating](https://forums.alliedmods.net/printthread.php?t=92713&pp=40&page=35) | A late config could make a six-slot Linux server report four while hibernating. The Linux test now tries that override, checks the actual limit on two maps and checks restoration on pause. |
+| [MultiSlots: replacement bots after a chapter change](https://forums.alliedmods.net/printthread.php?t=132408&pp=40&page=12) | The safe-room test checks that the Director restores every bot instead of spawning replacements. Simultaneous remote joins during a transition and individual item ownership still need multiplayer testing. |
+| [Death Toll: missing rescue positions](https://forums.alliedmods.net/showthread.php?t=326643&page=2) | Campaign6 already checks again for the late boat. Counting positions is not a test of end-credit attribution. |
+| [L4DToolZ #1](https://github.com/accelerator74/l4dtoolz/issues/1) and [MultiSlots #25](https://github.com/fbef0102/L4D1_2-Plugins/issues/25): plugin startup failures | Not the same dependencies. Campaign6 uses neither SourceMod's `sv_maxplayers` lookup nor the missing bot-creation native. |
 
 ## Game integration
 
@@ -96,14 +110,21 @@ Do not post invites or raw logs.
 ```
 
 This runs a real game session bound to `127.0.0.1`. Use `-Players 6` for the
-full team. It checks the server limits, team size, a late local split-screen
-guest taking over a bot, the bot returning after disconnect, and a second chapter.
+full team. It checks the server limits, team size and a second chapter in a
+single view. The test fails if a second local player appears.
 It also checks the teammate bindings on both maps and the expanded Tab roster on
 the second map, using a temporary, uniquely named config for the Tab key command.
 The test starts the Steam game, may display its window, and exits it automatically.
 It backs up the existing game config, video settings and console log, restores them
 on normal exit, and keeps its private test log under ignored `build\smoke-*`.
 Game logs can contain Steam IDs.
+
+**Optional split-screen takeover test**
+
+`.\eng\Campaign6.ps1 -Action SplitScreen -Players 6 -Port 27169` deliberately
+adds a second local player with `ss_connect`, checks takeover, then disconnects
+the guest. Only this test issues the command. Neither ordinary hosting nor
+joining through Campaign6 starts split screen.
 
 **Safe-room handoff**
 
@@ -139,7 +160,9 @@ bash tests/integration/linux-smoke.sh /path/to/server /path/to/steamcmd
 ```
 
 The test verifies the [Valve checksums](../server/valve.sha256) before starting
-SRCDS on `127.0.0.1:27182`. It writes its logs to `build/linux/`.
+SRCDS on `127.0.0.1:27182`. Use a clean server with no other plugins: the test
+overrides the advertised limit, changes maps, then pauses plugin 0 to check
+that the original setting and bounds return. It writes its logs to `build/linux/`.
 
 ## Limits
 

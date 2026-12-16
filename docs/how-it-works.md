@@ -75,17 +75,24 @@ See [host settings](dedicated-server.md#host-settings).
   overriding only `GetMaxHumanPlayers`. This is a build-specific in-memory change.
   It does not patch executable instructions, modify another process or touch Steam
   authentication. The engine's 18 client records are left available to humans and AI.
-- The host sets the upper bound and value of `survivor_limit` to the selected size, reports matching
-  visible slots and permits direct connections. It restores settings and the original
-  rules table on shutdown.
+- The host sets the upper bound and value of `survivor_limit` to the selected size,
+  reports matching visible slots and permits direct connections. While active,
+  it sets both bounds of `sv_visiblemaxplayers` to that size so a late config
+  cannot advertise four slots while SRCDS hibernates. It restores the values,
+  bounds and original rules table on shutdown.
 - The plugin reads the roster four times per second. After a human is on the
   team, it waits for two matching samples on a fresh, living roster and six
   on retries or after a disconnect. It adds one bot at a time, up to the
-  selected size. Server-side roster polling uses the normal `sb_add`, `jointeam`
-  and `spec_next` paths, not a forced respawn. It pauses during checkpoint
-  restoration. If a new arrival misses a takeover, another live bot becoming
-  available can restart the attempt. Someone who already played on the team
-  can go idle without being moved back by the plugin.
+  selected size. It waits for a free client record and never issues `sb_add`
+  in the same poll as a takeover. After three failed additions it waits for
+  a change such as a new arrival or room opening up in the client pool.
+- For a new guest, the plugin uses the game's `jointeam` and `spec_next`
+  commands, not a forced respawn. If that sequence fails, a new or rescued
+  live bot allows another attempt. The plugin compares game user IDs by
+  slot so a replacement counts even when the total stays the same. An
+  unchanged team does not trigger endless retries. Someone already observed
+  playing on this map can go idle without being moved back by the plugin.
+  Both takeover and bot filling pause during checkpoint restoration.
 - L4D1 has four character models. The fifth survivor reuses Zoey and the sixth reuses Louis.
 - At a safe-room transition, L4D1 saves the bots but normally stops restoring
   them when four survivors are present. A second map-local method table, on the
@@ -106,6 +113,11 @@ See [host settings](dedicated-server.md#host-settings).
   health panel. If the teammates do not fit in one row, the bars wrap into two rows.
   If the network graph is on, the plugin moves the live graph above the HUD
   without a change to its saved position.
+- During a local split-screen takeover, the game gives each local player a
+  health panel and shares one strip for the other survivors. Campaign6 uses
+  the four native bindings, not a second copy of the roster. Stacked views
+  get two places per half; side-by-side views share the space between the
+  local panels. Single-player layout resumes when the guest disconnects.
 - Tab uses the scoreboard's own sorted records and one or two additional native
   SurvivorStatsPanel children. The original four-element arrays stay intact.
 - The chapter summary is a separate screen. The game already formats more

@@ -48,6 +48,7 @@ Campaign6 adds a fifth and a sixth survivor to the original Left 4 Dead. Your fr
 | **Places on the rescue vehicle** | 4 | **5 or 6**, in all six finales |
 
 - **Start with the friends who are online.** Five or six is the team size, not a minimum. Bots fill the open slots. A friend who joins later takes over a bot.
+- **Want just three survivors?** A [Linux dedicated server](docs/dedicated-server.md#linux-dedicated-server) can run a trio with no fourth bot. Windows hosts still choose five or six.
 - **See who needs help.** Names, health and medical items of the whole team stay on screen. Hold Tab for the full roster.
 - **Pick any of the six campaigns.** No Mercy, Crash Course, Death Toll, Dead Air, Blood Harvest and The Sacrifice.
 - **Keep the stock game.** Supplies, difficulty and voice lines stay the same. Start Left 4 Dead from Steam and you play the stock game again.
