@@ -31,7 +31,7 @@ export HOME=$home
 mkdir -p "$HOME/.steam/sdk32"
 ln -sfn "$steamcmd/linux32/steamclient.so" "$HOME/.steam/sdk32/steamclient.so"
 ulimit -c 0
-for seats in 5 6; do
+for seats in 3 5 6; do
     log="$root/build/linux/smoke-$seats.log"
     echo "Testing $seats players: $log"
     LD_LIBRARY_PATH="$PWD/bin:$PWD" timeout 45 ./srcds_linux -game left4dead -console \

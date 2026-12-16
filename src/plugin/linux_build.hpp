@@ -31,7 +31,8 @@ inline int requestedPlayers() {
         if (!std::strcmp(p, "-insecure")) insecure = true;
         if (!std::strcmp(p, "-c6players")) {
             p += std::strlen(p)+1;
-            if (p >= argv+n || (std::strcmp(p, "5") && std::strcmp(p, "6"))) return 0;
+            if (p >= argv+n || std::strlen(p) != 1 ||
+                (p[0] != '3' && p[0] != '5' && p[0] != '6')) return 0;
             capacity = p[0] - '0';
         }
     }

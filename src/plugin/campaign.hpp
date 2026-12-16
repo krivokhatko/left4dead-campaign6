@@ -17,9 +17,11 @@ inline bool supported(const char* mode) {
 }
 
 // Only the saved-bot loop tests "team size < 4" instead of survivor_limit.
-// Let it process another saved record while a team slot is actually free.
+// Stop at the requested size for a trio, or allow extra records for larger teams.
 inline int checkpointCount(int count, int capacity, bool restoringBot) {
-    if (restoringBot && count >= vanilla && count < capacity) return vanilla - 1;
+    if (!restoringBot) return count;
+    if (count < vanilla && count >= capacity) return vanilla;
+    if (count >= vanilla && count < capacity) return vanilla - 1;
     return count;
 }
 

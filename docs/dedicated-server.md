@@ -114,7 +114,9 @@ from a [verified release](../SECURITY.md#verify-a-release) or a
    -insecure -nomaster -campaign6 -c6players 6 +sv_lan 1 +mp_gamemode coop +plugin_load left4dead/addons/campaign6_server +map l4d_hospital01_apartment
    ```
 
-   Choose `-c6players 5` for a smaller team. Load the plugin **before** the map.
+   Choose `-c6players 5` for a smaller team. A local Linux build from this checkout
+   also supports `-c6players 3`: bots cover vacancies, but there is no fourth survivor
+   when three people play. Load the plugin **before** the map.
    Check [the host console](#in-the-host-console) and connect to the server's LAN
    address from the Windows launcher. The LAN example does not set a password.
 

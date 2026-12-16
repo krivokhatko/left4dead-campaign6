@@ -72,6 +72,7 @@ struct Rules {
         // rules instance uses our copy. Engine code pages stay untouched.
         std::memcpy(local.data(), original - prefix, sizeof(local));
         local[prefix + humanLimitIndex] = reinterpret_cast<void*>(
+            capacity == 3 ? &humanCapacity<3> :
             capacity == 5 ? &humanCapacity<5> : &humanCapacity<6>);
         bound = *current;
         *bound = local.data()+prefix;
@@ -292,7 +293,13 @@ public:
     }
     void Pause() override { deactivate(); }
     void UnPause() override { activate(); }
-    const char* GetPluginDescription() override { return "Campaign6 - L4D1 five/six-survivor Campaign"; }
+    const char* GetPluginDescription() override {
+#ifdef __linux__
+        return "Campaign6 - L4D1 Campaign (3/5/6 survivors)";
+#else
+        return "Campaign6 - L4D1 five/six-survivor Campaign";
+#endif
+    }
     void LevelInit(const char* name) override {
         if (hudOnly) return;
         isFinale = finale::supported(name);

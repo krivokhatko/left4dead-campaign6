@@ -54,8 +54,8 @@ See [host settings](dedicated-server.md#host-settings).
 
 - Source loads the plugin through `+plugin_load left4dead/addons/campaign6`
   (or `campaign6_server` on a dedicated server) and `ISERVERPLUGINCALLBACKS002`. It requires both `-campaign6` and `-insecure`.
-- `-c6players 5` or `-c6players 6` selects the team size. Without it the team
-  size is six. Any other value stops the load. `-c6hudonly` is for a guest:
+- `-c6players 5` or `-c6players 6` selects the team size. The Linux server also
+  accepts `-c6players 3`. The default is six. Other values stop the load. `-c6hudonly` is for a guest:
   it loads only the [team HUD and scoreboard](#team-hud-and-scoreboard).
   The launchers set these options.
 - The plugin checks the [version pins](#version-pins) first. On an unknown
@@ -89,7 +89,7 @@ See [host settings](dedicated-server.md#host-settings).
 - L4D1 has four character models. The fifth survivor reuses Zoey and the sixth reuses Louis.
 - At a safe-room transition, L4D1 saves the bots but normally stops restoring
   them when four survivors are present. A second map-local method table, on the
-  survivor team, lets only that restore check continue until the team is full.
+  survivor team, makes only that restore check stop at the selected size, including three.
   Other callers see the real count. The game restores its own saved records,
   including health and inventory, before any vacant slots need fresh bots.
   Nothing is saved by the plugin or matched by name or model.

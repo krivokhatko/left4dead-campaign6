@@ -130,7 +130,7 @@ cannot join.
 
 The [Linux build](../eng/build-linux.sh) targets Valve's 32-bit SRCDS on
 x86-64 Ubuntu. See [compiler prerequisites](building.md#build-the-linux-plugin).
-The [loopback test](../tests/integration/linux-smoke.sh) checks the five- and six-slot limits before
+The [loopback test](../tests/integration/linux-smoke.sh) checks the three-, five- and six-slot limits before
 and after a map change without a connected client. Use a disposable installation
 of app 222840 and its SteamCMD directory on the Linux filesystem. From the source root:
 

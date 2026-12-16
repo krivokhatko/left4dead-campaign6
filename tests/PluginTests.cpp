@@ -47,7 +47,7 @@ static void testHud() {
 }
 int main() {
     testHud();
-    for (int capacity : {5,6}) {
+    for (int capacity : {3,5,6}) {
         for (int n = 0; n <= 18; ++n) {
             assert(checkpointCount(n, capacity, false) == n);
             assert((checkpointCount(n, capacity, true) < vanilla) == (n < capacity));
@@ -56,6 +56,9 @@ int main() {
     assert(parsePlayers(L"5") == 5 && parsePlayers(L"6") == 6);
     assert(!parsePlayers(nullptr));
     for (auto v : {L"4",L"7",L"5x",L"",L"-insecure"}) assert(!parsePlayers(v));
+    Fill trio;
+    for (int humans = 1; humans <= 3; ++humans)
+        assert(!additions(trio, {humans,3,3-humans,3},100,3));
     Fill five;
     assert(additions(five, {1,4,3,4},6,5) == 1);
     for (int humans = 1; humans <= 5; ++humans)
