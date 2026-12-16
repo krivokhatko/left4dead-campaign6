@@ -41,10 +41,12 @@ struct ConVar {
     int length;
     float real;
     int value;
-    int hasMin;
-    float minimum;
-    int hasMax;
-    float maximum;
+    struct Bounds {
+        int hasMin;
+        float minimum;
+        int hasMax;
+        float maximum;
+    } bounds;
     void set(int n) {
         // GCC preserves declaration order, MSVC reverses these overloads.
 #ifdef __linux__
@@ -54,7 +56,8 @@ struct ConVar {
 #endif
     }
 };
-static_assert(offsetof(ConVar, value) == 48 && offsetof(ConVar, maximum) == 64);
+static_assert(offsetof(ConVar, value) == 48 && offsetof(ConVar, bounds) == 52 &&
+              offsetof(ConVar::Bounds, maximum) == 12);
 
 inline ConVar* find(void* cvars, const char* name) {
     auto* var = call<12, ConVar*>(cvars, name); // ICvar::FindVar

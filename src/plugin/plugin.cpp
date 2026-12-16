@@ -90,6 +90,7 @@ class Plugin final : public Callbacks {
     int* slots = nullptr;
     int oldSlots = 0, oldLimit = 0, oldVisible = 0, oldLobby = 0;
     float oldMax = 0;
+    ConVar::Bounds oldVisibleBounds{};
     Rules rules;
     Checkpoint checkpoint;
 #if defined(CAMPAIGN6_DEDICATED) && defined(_WIN32)
@@ -117,7 +118,8 @@ class Plugin final : public Callbacks {
     void activate() {
         if (hudOnly || active || !edicts || !campaign::supported(mode->text)) return;
         if (maxClients < capacity || maxClients > 32 || *slots < 0 || *slots > 32 ||
-            !limit->hasMax || limit->maximum != 4 || humanLimit() != 4 || !rules.install(capacity)) {
+            !limit->bounds.hasMax || limit->bounds.maximum != 4 ||
+            humanLimit() != 4 || !rules.install(capacity)) {
             logMessage("[Campaign6] Incompatible map or settings; not activated.\n");
             return;
         }
@@ -128,19 +130,25 @@ class Plugin final : public Callbacks {
         }
         oldSlots = *slots;
         oldLimit = limit->value;
-        oldMax = limit->maximum;
+        oldMax = limit->bounds.maximum;
         oldVisible = visible->value;
+        oldVisibleBounds = visible->bounds;
         oldLobby = lobby->value;
         active = true;
-        limit->maximum = static_cast<float>(capacity);
+        const float size = static_cast<float>(capacity);
+        limit->bounds.maximum = size;
         limit->set(capacity);
+        // server.cfg runs after activation. A hibernating SRCDS may not
+        // call GameFrame, so let the cvar itself clamp late overrides.
+        visible->bounds = {1,size,1,size};
         visible->set(capacity);
         lobby->set(0);
         *slots = capacity;
         logMessage("[Campaign6] coop: humans=%d gameSlots=%d (was %d) survivor_limit=%d "
                    "visible=%d lobbyOnly=%d clientPool=%d\n",
                    humanLimit(), *slots, oldSlots, limit->value, visible->value, lobby->value, maxClients);
-        if (humanLimit() != capacity || limit->value != capacity || lobby->value != 0) {
+        if (humanLimit() != capacity || limit->value != capacity ||
+            visible->value != capacity || lobby->value != 0) {
             logMessage("[Campaign6] Settings rejected; restoring stock rules.\n");
             deactivate();
         }
@@ -157,27 +165,33 @@ class Plugin final : public Callbacks {
         checkpoint.restore();
         rules.restore();
         if (*slots == capacity) *slots = oldSlots;
-        limit->maximum = oldMax;
+        limit->bounds.maximum = oldMax;
         limit->set(oldLimit);
+        visible->bounds = oldVisibleBounds;
         visible->set(oldVisible);
         lobby->set(oldLobby);
         logMessage("[Campaign6] Stock settings restored.\n");
     }
-    campaign::Roster roster() {
+    void pollRoster() {
         campaign::Roster r;
+        r.poolFull = true;
         struct Guest { int slot, user, team; };
         Guest guests[32]{};
         int count = 0;
         for (int i = 1; i <= maxClients; ++i) {
             auto* e = &edicts[i];
-            if (!e->occupied()) continue;
+            if (!e->occupied()) {
+                r.poolFull = false;
+                continue;
+            }
             auto* info = call<0,void*>(players, e);
             if (!info || !call<7,bool>(info)) continue;
             const auto fake = call<11,bool>(info);
             const int team = call<3,int>(info);
-            r.player(fake, team, call<12,bool>(info));
+            const int user = call<1,int>(info);
+            r.player(i, user, fake, team, call<12,bool>(info));
             if (campaign::remotePlayer(dedicated, i, fake))
-                guests[count++] = {i,call<1,int>(info),team};
+                guests[count++] = {i,user,team};
         }
         // A bot can be rescued or taken over later in the same enumeration.
         // Use the complete current sample and send at most one command.
@@ -185,7 +199,7 @@ class Plugin final : public Callbacks {
         const char* command = nullptr;
         for (int i = 0; i < count; ++i) {
             const auto& g = guests[i];
-            if (auto* step = arrivals[g.slot].poll(g.user,g.team,r,!newcomer)) {
+            if (auto* step = arrivals[g.slot].poll(g.user,g.team,r,last,!newcomer)) {
                 newcomer = &edicts[g.slot];
                 command = step;
             }
@@ -195,7 +209,15 @@ class Plugin final : public Callbacks {
             logMessage("[Campaign6] New arrival: %s\n", command);
             call<1,void>(helpers, newcomer, command);
         }
-        return r;
+        if (!(r == last)) {
+            logMessage("[Campaign6] %d humans, %d survivors (%d bots, %d alive)\n",
+                       r.humans, r.survivors, r.bots, r.alive);
+            last = r;
+        }
+        if (auto* cmd = fill.poll(r, capacity, !newcomer)) {
+            logMessage("[Campaign6] %s", cmd);
+            call<36,void>(engine, cmd); // IVEngineServer::ServerCommand
+        }
     }
 public:
     bool Load(Factory engineFactory, Factory gameFactory) override {
@@ -323,27 +345,19 @@ public:
         }
         // The engine can reapply its map settings after ServerActivate.
         if (*slots != capacity) *slots = capacity;
+        limit->set(capacity);
         // Leave room for saved players and placeholders while the Director
         // waits for the other clients. Don't take over or fill their slots.
         if (checkpoint.transitioning()) return;
-        const auto r = roster();
+        pollRoster();
         // Death Toll creates the boat and its seats late, not at map load.
         // The director can also replace map entities after a team wipe.
-        if (isFinale && r.survivors > campaign::vanilla && nextPoll >= nextSeatCheck) {
+        if (isFinale && last.survivors > campaign::vanilla && nextPoll >= nextSeatCheck) {
             const int count = seats.extend(capacity);
             if (count != seatCount)
                 logMessage("[Campaign6] Rescue positions: %d\n", count);
             seatCount = count;
             nextSeatCheck = nextPoll + (count == capacity ? 5000 : 1000);
-        }
-        if (!(r == last)) {
-            logMessage("[Campaign6] %d humans, %d survivors (%d bots, %d alive)\n",
-                       r.humans, r.survivors, r.bots, r.alive);
-            last = r;
-        }
-        if (auto* cmd = fill.poll(r, capacity)) {
-            logMessage("[Campaign6] %s", cmd);
-            call<36,void>(engine, cmd); // IVEngineServer::ServerCommand
         }
     }
     void LevelShutdown() override {

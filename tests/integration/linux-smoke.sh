@@ -24,6 +24,8 @@ trap 'rm -f "$mod" "$cfg"' EXIT
 cat "$profile" >"$cfg"
 # Query effective settings on both maps without modifying server.cfg.
 awk 'NF && $1 != "//" {keys=keys $1 ";"} END {print "alias c6_check \"" keys "\""}' "$profile" >>"$cfg"
+# Simulate a late server.cfg overwriting the visible capacity after activation.
+echo 'alias c6_reset "sv_visiblemaxplayers 4;sv_visiblemaxplayers"' >>"$cfg"
 # Keep Steam's per-run cache on the native Linux filesystem, not a WSL mount.
 home=$(mktemp -d /tmp/campaign6-test.XXXXXXXX)
 trap 'rm -f "$mod" "$cfg"; rm -rf -- "$home"' EXIT
@@ -37,8 +39,9 @@ for seats in 3 5 6; do
     LD_LIBRARY_PATH="$PWD/bin:$PWD" timeout 45 ./srcds_linux -game left4dead -console \
         -insecure -nomaster -campaign6 -ip 127.0.0.1 -port 27182 -c6players "$seats" \
         +sv_lan 1 +exec "${cfg##*/}" +mp_gamemode coop +plugin_load "${mod%.so}" \
-        +map l4d_hospital02_subway +wait 36 +status +c6_check \
-        +changelevel l4d_hospital05_rooftop +wait 36 +status +c6_check +quit </dev/null >"$log" 2>&1
+        +map l4d_hospital02_subway +wait 36 +c6_reset +status +c6_check \
+        +changelevel l4d_hospital05_rooftop +wait 36 +status +c6_check \
+        +plugin_pause 0 +sv_visiblemaxplayers +quit </dev/null >"$log" 2>&1
     while read -r key value; do
         [[ -z "$key" || "$key" == // ]] && continue
         if [[ $(grep -Fc "\"$key\" = \"$value\"" "$log") -lt 2 ]]; then
@@ -47,6 +50,10 @@ for seats in 3 5 6; do
         fi
     done <"$profile"
     grep -q '^map *: l4d_hospital02_subway' "$log"
+    # The engine prints a clamped value as a float. Pausing the only
+    # plugin on this clean install must restore the unbounded default.
+    grep -Eq "^\"sv_visiblemaxplayers\" = \"$seats(\\.0+)?\"" "$log"
+    grep -Eq '^"sv_visiblemaxplayers" = "-1"[[:space:]]*$' "$log"
     grep -q '^map *: l4d_hospital05_rooftop' "$log"
     test "$(grep -c '^os *: Linux Dedicated' "$log")" = 2
     test "$(grep -c "^players .*($seats max).*unreserved" "$log")" = 2

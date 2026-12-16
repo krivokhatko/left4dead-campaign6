@@ -11,6 +11,70 @@ static int additions(Fill& fill, Roster r, int polls = 100, int capacity = 6) {
     for (int i = 0; i < polls; ++i) if (fill.poll(r, capacity)) ++n;
     return n;
 }
+static void testArrivals() {
+    Roster dead{6,6,1,5}, live{6,6,1,6};
+    live.liveBots[32] = 210;
+    Arrival guest;
+    Roster previous;
+    auto tick = [&](const Roster& current, bool canIssue = true) {
+        const auto* cmd = guest.poll(9,1,current,previous,canIssue);
+        previous = current;
+        return cmd;
+    };
+    auto quiet = [&](const Roster& current, int polls) {
+        for (int i = 0; i < polls; ++i) assert(!tick(current));
+    };
+    auto join = [&](const Roster& current) {
+        quiet(current,7);
+        auto* cmd = tick(current);
+        assert(cmd && !std::strcmp(cmd,"jointeam 2"));
+    };
+    auto confirm = [&](const Roster& current) {
+        auto* cmd = tick(current);
+        assert(cmd && !std::strcmp(cmd,"spec_next"));
+    };
+    quiet({},50);
+    assert(!tick(dead,false)); // another guest got this tick
+    join(dead);
+    quiet(dead,5);
+    confirm(dead);
+    quiet(dead,7);
+    confirm(dead);
+    quiet(dead,50);
+    join(live);
+    quiet(live,5);
+    confirm(live);
+    quiet(live,7);
+    confirm(live);
+    quiet(live,100); // exhausted; same bot never restarts the timer
+
+    // A disconnect replaces the only live bot in the same client slot.
+    // The new opportunity must survive contention with another newcomer.
+    auto swapped = live;
+    swapped.liveBots[32] = 211;
+    assert(swapped.newLiveBot(live) && !live.newLiveBot(live));
+    assert(!tick(swapped,false));
+    join(swapped);
+    quiet(swapped,5);
+    confirm(swapped);
+    quiet(swapped,7);
+    // A rescue and another death coincide with the final confirmation.
+    // Finish this sequence, then allow just one more if still spectating.
+    auto rescued = live;
+    rescued.liveBots[32] = 0;
+    rescued.liveBots[3] = 212;
+    confirm(rescued);
+    join(rescued);
+    quiet(rescued,5);
+    confirm(rescued);
+    quiet(rescued,7);
+    confirm(rescued);
+    quiet(rescued,100);
+    assert(!guest.poll(9,2,rescued,rescued));
+    for (int i = 0; i < 50; ++i) assert(!tick(i%2 ? dead : live)); // idle
+    for (int i = 0; i < 7; ++i) assert(!guest.poll(11,0,live,live));
+    assert(guest.poll(11,0,live,live)); // a different player reused the slot
+}
 static void testHud() {
     hud::Team team;
     for (int id : {1,3,7,8}) team.add(id);
@@ -47,6 +111,7 @@ static void testHud() {
 }
 int main() {
     testHud();
+    testArrivals();
     for (int capacity : {3,5,6}) {
         for (int n = 0; n <= 18; ++n) {
             assert(checkpointCount(n, capacity, false) == n);
@@ -76,14 +141,16 @@ int main() {
     assert(!additions(empty,{1,4,4,4})); // only spectator, no takeover yet
     assert(additions(empty,{1,4,3,4},6) == 1);
     Roster r;
-    r.player(false, 1, false);
-    r.player(true, 3, false);
-    r.player(false, 2, false);
-    r.player(true, 2, true);
+    r.player(1, 7, false, 1, false);
+    r.player(2, 8, true, 3, false);
+    r.player(3, 9, false, 2, false);
+    r.player(4, 10, true, 2, true);
     assert((r == Roster{2,2,1,1}));
-    r.player(true, 2, false);
-    assert((r == Roster{2,3,2,2,1}));
-    assert(!(r == Roster{2,3,2,2,2}));
+    r.player(5, 11, true, 2, false);
+    Roster expected{2,3,2,2};
+    expected.liveBots[5] = 11;
+    assert(r == expected);
+    assert(r.newLiveBot({}) && !Roster{}.newLiveBot(r));
     Fill f;
     assert(!additions(f, {0,4,4,4}));
     assert(!additions(f, {1,3,2,3}));
@@ -107,23 +174,19 @@ int main() {
     assert(!additions(raced,{1,4,3,4},1));
     assert(!additions(raced,{1,6,5,6})); // filled by the Director before the next sample
     assert(!additions(raced,{1,5,4,5},5)); // a later drop is not fresh startup
-    Arrival guest;
-    Roster dead{6,6,1,5,0}, live{6,6,1,6,1};
-    for (int i = 0; i < 50; ++i) assert(!guest.poll(9,1,{}));
-    for (int i = 0; i < 7; ++i) assert(!guest.poll(9,1,dead));
-    assert(!guest.poll(9,1,dead,false)); // another guest got this tick
-    assert(!std::strcmp(guest.poll(9,1,dead), "jointeam 2"));
-    for (int i = 0; i < 5; ++i) assert(!guest.poll(9,1,dead));
-    assert(!std::strcmp(guest.poll(9,1,dead), "spec_next"));
-    for (int i = 0; i < 7; ++i) assert(!guest.poll(9,1,dead));
-    assert(!std::strcmp(guest.poll(9,1,dead), "spec_next"));
-    for (int i = 0; i < 50; ++i) assert(!guest.poll(9,1,dead));
-    for (int i = 0; i < 7; ++i) assert(!guest.poll(9,1,live));
-    assert(!std::strcmp(guest.poll(9,1,live), "jointeam 2"));
-    assert(!guest.poll(9,2,live));
-    for (int i = 0; i < 50; ++i) assert(!guest.poll(9,1,i%2 ? dead : live));
-    for (int i = 0; i < 7; ++i) assert(!guest.poll(11,0,live));
-    assert(guest.poll(11,0,live));
+    Fill retry;
+    assert(additions(retry,{4,4,0,4}) == 3);
+    assert(!additions(retry,{4,4,0,4}));
+    assert(additions(retry,{5,4,0,4}) == 3); // fifth human is waiting
+    Roster full{5,4,0,4};
+    full.poolFull = true;
+    assert(!additions(retry,full));
+    assert(additions(retry,{5,4,0,4}) == 3);
+    Fill busy;
+    assert(!busy.poll({2,4,3,4},6));
+    assert(!busy.poll({2,4,3,4},6,false)); // takeover on the fill tick
+    assert(!busy.poll({2,4,3,4},6));
+    assert(!additions(busy,{2,6,4,6})); // the Director supplied the rest
     assert(!finale::supported("l4d_hospital01_apartment"));
     assert(finale::supported("l4d_hospital05_rooftop"));
     const finale::Point line[] = {{0,0,0},{4,0,0},{6,0,0},{2,0,0}};
