@@ -19,7 +19,7 @@ class Display final : private Tick {
     int graphWas = 0, graphSet = 0;
     int lastCount = 0, lastWidth = 0, lastHeight = 0, lastMissing = 0;
     std::array<int,4> lastIds{};
-    bool busy = false;
+    bool busy = false, inSplit = false;
 
     // client.dll, Steam build 26742518. gHUD[0] stores CHudElement
     // subobjects. Check both interfaces before using a VGUI object.
@@ -45,11 +45,10 @@ class Display final : private Tick {
         auto* p = reinterpret_cast<Local>(base+0x5dfb0)(slot);
         return p ? call<9,int>(p+8) : 0;
     }
-    Team team(void* engine) const {
+    Team team() const {
         Team result;
         auto* pr = field<BYTE*>(base,0x548328);
-        // A physical split-screen viewport has its own separate HUD layout.
-        if (!pr || !campaign::supported(mode->text) || call<131,bool>(engine)) return result;
+        if (!pr || !campaign::supported(mode->text)) return result;
         const int me = local(0);
         if (!me) return result;
         auto* players = pr+0x5d8;
@@ -100,14 +99,16 @@ class Display final : private Tick {
             graphSet = 0;
         }
     }
-    void reset() {
+    void reset(bool split = false) {
         graphHeight(0);
         if (!lastCount) return;
         scoreboard.clear(false);
         if (extra && resolve(extraHandle)) bind(0);
         auto* group = display();
         const auto p = resolve(groupHandle);
-        if (group && p && call<0,Panel>(group) == p) {
+        // The game has already positioned the shared strip on split entry.
+        // Don't overwrite its anchor with the previous single-player layout.
+        if (!split && group && p && call<0,Panel>(group) == p) {
             const auto stock = layout(lastWidth,lastHeight,3);
             call<2,void>(panels,p,0,lastHeight-stock.px(75));
             call<4,void>(panels,p,lastWidth,stock.px(100));
@@ -121,9 +122,13 @@ class Display final : private Tick {
     void update() {
         auto* engine = field<void*>(base,0x54ca0c);
         if (!engine) return;
-        auto roster = team(engine);
-        transition.update(roster,roster.count >= 4 ? local(0) : 0,print);
-        if (roster.count < 4 || roster.count > 5) { reset(); return; }
+        const bool split = call<131,bool>(engine);
+        const auto roster = team();
+        if (split) transition.update({},0,print);
+        else transition.update(roster,roster.count >= 4 ? local(0) : 0,print);
+        const bool expanded = roster.count == 4 || roster.count == 5;
+        if (split || !expanded) reset(split);
+        if (!expanded) { inSplit = false; return; }
         auto* group = display();
         if (!group) return;
         const auto p = call<0,Panel>(group);
@@ -138,6 +143,27 @@ class Display final : private Tick {
         int w, h;
         call<5,void>(engine,&w,&h);
         if (w <= 0 || h <= 0) return;
+        if (split) {
+            // The native strip is anchored at the divider for stacked views
+            // or along the bottom for side-by-side views. Its four bindings
+            // already exclude both local players; never add a fifth here.
+            int x, y;
+            call<3,void>(panels,p,&x,&y);
+            const bool horizontal = y < h/2;
+            const auto strip = splitLayout(w,h,horizontal);
+            call<2,void>(panels,p,0,strip.top);
+            call<4,void>(panels,p,w,strip.height());
+            for (int i = 0; i < 4; ++i)
+                call<2,void>(panels,rows[i],strip.x(i),strip.y(i));
+            if (!inSplit || lastIds != ids) {
+                print("[Campaign6] Split HUD %dx%d: %s, stock=%d,%d,%d,%d\n",w,h,
+                      horizontal ? "horizontal" : "vertical",ids[0],ids[1],ids[2],ids[3]);
+                lastIds = ids;
+            }
+            inSplit = true;
+            return;
+        }
+        inSplit = false;
         const int missing = roster.missing(ids);
         if (extra && !resolve(extraHandle)) extra = nullptr;
         if (missing) {

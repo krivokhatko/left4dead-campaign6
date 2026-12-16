@@ -1,9 +1,10 @@
-# Run via .\eng\Campaign6.ps1. Both tests run on loopback; only Checkpoint uses warp.
+# Run via .\eng\Campaign6.ps1. Only the SplitScreen test adds a second local player.
 param(
     [Parameter(Mandatory)][string]$GameRoot,
     [Parameter(Mandatory)][string[]]$Flags,
     [ValidateSet(5,6)][int]$Players = 6,
-    [switch]$Checkpoint
+    [switch]$Checkpoint,
+    [switch]$SplitScreen
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'host-profile.ps1')
@@ -52,10 +53,13 @@ alias c6close "ent_fire checkpoint_entrance unlock; ent_fire checkpoint_entrance
         # Execute the real Tab binding through a uniquely named config.
         New-Campaign6ProfileProbe $scoreFile
         Add-Content -LiteralPath $scoreFile -Value '+showscores' -Encoding Ascii
-        Write-Host 'Testing a local guest, takeover, disconnect and changelevel on 127.0.0.1 ...'
-        $Flags += @('+map','l4d_hospital01_apartment','coop',
-                '+wait','1800','+ss_connect','+wait','1800','+status','+ss_disconnect','1',
-                '+wait','1800','+changelevel','l4d_hospital02_subway','+wait','1800',
+        Write-Host 'Testing the listen server, HUD and chapter change on 127.0.0.1 ...'
+        $Flags += @('+map','l4d_hospital01_apartment','coop','+wait','1800')
+        if ($SplitScreen) {
+            Write-Host 'SplitScreen test: a second local player will join, take over a bot and leave.'
+            $Flags += @('+ss_connect','+wait','1800','+status','+ss_disconnect','1','+wait','1800')
+        }
+        $Flags += @('+changelevel','l4d_hospital02_subway','+wait','1800',
                 '+exec',$scoreName,'+wait','175','+status','+quit')
     }
     $p = Start-Process -FilePath (Join-Path $GameRoot 'left4dead.exe') -ArgumentList $Flags -WorkingDirectory $GameRoot -WindowStyle Hidden -PassThru
@@ -83,8 +87,13 @@ alias c6close "ent_fire checkpoint_entrance unlock; ent_fire checkpoint_entrance
                     "Transition: $Players ranks and survivor panels",
                     'Level: l4d_hospital03_sewers', $limits, $alone, 'Stock settings restored')
     } else {
-        $checks = @('Network: IP 127\.0\.0\.1', $limits, $alone, $guest, $alone,
-                    'Stock settings restored', 'Level: l4d_hospital02_subway',
+        $checks = @('Network: IP 127\.0\.0\.1', $limits, $alone)
+        if ($SplitScreen) {
+            $checks += @('Split HUD 800x600:', $guest, $alone)
+        } elseif ($log -match '\[Campaign6\] (Split HUD|2 humans,)') {
+            throw 'Unexpected local guest in a single-screen smoke test.'
+        }
+        $checks += @('Stock settings restored', 'Level: l4d_hospital02_subway',
                     $limits, $alone, "Scoreboard: $Players survivors", 'Stock settings restored')
     }
     $step = 0

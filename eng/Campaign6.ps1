@@ -1,7 +1,7 @@
 #requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('Play','Menu','Check','Install','Uninstall','Smoke','Checkpoint')]
+    [ValidateSet('Play','Menu','Check','Install','Uninstall','Smoke','SplitScreen','Checkpoint')]
     [string]$Action = 'Play',
     [ValidatePattern('^l4d_[a-z]+0[1-5]_[a-z]+$')]
     [string]$Map = 'l4d_hospital01_apartment',
@@ -50,9 +50,10 @@ if (!($maps | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })) { thro
 $flags = @('-steam','-insecure','-campaign6','-c6players',"$Players",'-novid','-nomaster','-port',"$Port",
            '+plugin_load','left4dead/addons/campaign6','+mp_gamemode','coop')
 $flags += @(Get-Campaign6HostFlags)
-if ($Action -in 'Smoke','Checkpoint') {
+if ($Action -in 'Smoke','SplitScreen','Checkpoint') {
     if ($Preview -or $Internet) { throw 'Game tests are local loopback only.' }
-    & (Join-Path $PSScriptRoot '..\tests\integration\smoke.ps1') -GameRoot $GameRoot -Flags $flags -Players $Players -Checkpoint:($Action -eq 'Checkpoint')
+    & (Join-Path $PSScriptRoot '..\tests\integration\smoke.ps1') -GameRoot $GameRoot -Flags $flags -Players $Players `
+        -Checkpoint:($Action -eq 'Checkpoint') -SplitScreen:($Action -eq 'SplitScreen')
     return
 }
 Write-Host ''

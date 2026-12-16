@@ -183,12 +183,16 @@ internal static class LauncherTests
         Check(Game.Join("").Contains(" -console "), "console mode");
         Check(Game.Join("192.0.2.1").EndsWith(" +connect 192.0.2.1:27015"), "default port");
         Check(Game.Join("connect 127.0.0.2:27179").Contains("-ip 127.0.0.3 -port 27015"), "local SRCDS");
+        var split = new Regex(@"(?:^|\s)[+-](?:ss_|splitscreen)", RegexOptions.IgnoreCase);
+        Check(!split.IsMatch(Game.Join("")) && !split.IsMatch(Game.Join("connect 127.0.0.2:27179")),
+              "console and local joins stay single-screen");
         foreach (int length in new[] { 16, 20 })
         {
             string key = new string('b', length);
             string launch = Game.Join("password " + key + "; connect 192.0.2.10:27015");
             Check(launch.EndsWith(" +password " + key + " +connect 192.0.2.10:27015"), "invite");
             Check(launch.Contains("-insecure") && launch.Contains("-c6hudonly") && !launch.Contains("-c6players"), "guest");
+            Check(!split.IsMatch(launch), "invite joins stay single-screen");
             Check(!launch.Contains("+sv_") && !launch.Contains("+motd_enabled") &&
                   !launch.Contains("+net_"), "no host settings on guest launches");
         }
@@ -207,6 +211,7 @@ internal static class LauncherTests
                       launch.Contains("+net_splitpacket_maxrate 30000") && !launch.Contains("+sv_voiceenable"),
                       "private host profile without archived voice overrides");
                 var online = new Game.HostSession(i, count, true);
+                Check(!split.IsMatch(launch) && !split.IsMatch(online.Arguments), "hosts stay single-screen");
                 string line = online.Invite("192.0.2.10");
                 var key = Regex.Match(line, @"\Apassword ([0-9a-f]{16}); connect 192\.0\.2\.10:27015\z");
                 Check(key.Success && online.Arguments == launch.Replace("+sv_lan 1", "+sv_lan 0 +sv_password " + key.Groups[1].Value),

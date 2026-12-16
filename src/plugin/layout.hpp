@@ -20,6 +20,25 @@ inline Layout layout(int width, int height, int count) {
     return {height, (count+1)/2};
 }
 
+// Two local health panels leave at most four teammates in the game's
+// shared strip. Stack two per viewport for a horizontal split. For a
+// vertical split keep them centered between the two local health panels.
+struct SplitLayout {
+    Layout grid;
+    int left, top, gap;
+    int x(int i) const { return left + grid.x(i); }
+    int y(int i) const { return i < grid.columns ? 0 : gap; }
+    int height() const { return grid.px(100) + gap; }
+};
+
+inline SplitLayout splitLayout(int width, int height, bool horizontal) {
+    const int columns = !horizontal && width * 480 / height >= 2*130 + 4*140 ? 4 : 2;
+    const Layout grid{height,columns};
+    const int left = horizontal ? 0 : (width - grid.px(140*columns))/2;
+    const int gap = horizontal ? height - height/2 : grid.lift(4);
+    return {grid,left,height - grid.px(75) - gap,gap};
+}
+
 // Match entity indices rather than characters: multiple survivors can
 // share a model. Wait for the four original bindings during a takeover.
 struct Team {

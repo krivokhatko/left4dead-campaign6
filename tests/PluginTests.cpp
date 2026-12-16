@@ -94,6 +94,27 @@ static void testHud() {
     assert(hud::layout(1280,800,5).columns == 3);
     assert(hud::layout(1280,800,4).columns == 4);
     assert(hud::layout(1920,1080,5).columns == 5);
+    for (int h : {480,600,720,768,900,1080,1440,2160}) {
+        for (int w : {h*5/4,h*4/3,h*16/10,h*16/9,h*21/9}) {
+            for (bool horizontal : {false,true}) {
+                auto strip = hud::splitLayout(w,h,horizontal);
+                auto grid = strip.grid;
+                const int margin = grid.px(130);
+                assert((strip.top < h/2) == horizontal);
+                for (int i = 0; i < 4; ++i) {
+                    assert(strip.x(i) >= (horizontal ? 0 : margin));
+                    assert(strip.x(i) + grid.px(134) <= w-margin);
+                    assert(strip.y(i) + grid.px(68) <= strip.height());
+                    const int y = strip.top + strip.y(i);
+                    assert(y >= (horizontal && i >= 2 ? h/2 : 0));
+                    assert(y + grid.px(68) <= (horizontal && i < 2 ? h/2 : h));
+                    for (int j = 0; j < i; ++j)
+                        assert(strip.y(j) + grid.px(68) <= strip.y(i) ||
+                               strip.x(j) + grid.px(134) <= strip.x(i));
+                }
+            }
+        }
+    }
     for (int n : {4,5}) for (int h : {480,600,720,768,900,1080,1440,2160}) {
         for (int w : {h*5/4,h*4/3,h*16/10,h*16/9,h*21/9}) {
             auto g = hud::layout(w,h,n);
