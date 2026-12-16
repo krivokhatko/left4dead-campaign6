@@ -7,7 +7,7 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("Campaign6")]
 [assembly: System.Reflection.AssemblyProduct("Campaign6")]
 [assembly: System.Reflection.AssemblyDescription("Left 4 Dead 1 Campaign launcher")]
-[assembly: System.Reflection.AssemblyVersion("1.7.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.7.1.0")]
 
 namespace Campaign6
 {
