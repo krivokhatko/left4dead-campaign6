@@ -2,6 +2,7 @@
 #include "build.hpp"
 #include "layout.hpp"
 #include "tick.hpp"
+#include "hats.hpp"
 #include "scoreboard.hpp"
 #include "transition.hpp"
 
@@ -10,6 +11,7 @@ using source::call;
 using source::ConVar;
 
 class Display final : private Tick {
+    Hats hats;
     Scoreboard scoreboard;
     Transition transition;
     BYTE *base = nullptr, *extra = nullptr;
@@ -45,10 +47,9 @@ class Display final : private Tick {
         auto* p = reinterpret_cast<Local>(base+0x5dfb0)(slot);
         return p ? call<9,int>(p+8) : 0;
     }
-    Team team() const {
+    Team team(BYTE* pr) const {
         Team result;
-        auto* pr = field<BYTE*>(base,0x548328);
-        if (!pr || !campaign::supported(mode->text)) return result;
+        if (!pr) return result;
         const int me = local(0);
         if (!me) return result;
         auto* players = pr+0x5d8;
@@ -120,10 +121,12 @@ class Display final : private Tick {
         lastCount = 0;
     }
     void update() {
+        auto* pr = campaign::supported(mode->text) ? field<BYTE*>(base,0x548328) : nullptr;
+        hats.update(pr != nullptr);
         auto* engine = field<void*>(base,0x54ca0c);
         if (!engine) return;
         const bool split = call<131,bool>(engine);
-        const auto roster = team();
+        const auto roster = team(pr);
         if (split) transition.update({},0,print);
         else transition.update(roster,roster.count >= 4 ? local(0) : 0,print);
         const bool expanded = roster.count == 4 || roster.count == 5;
@@ -208,6 +211,7 @@ public:
         print = log;
         net = source::find(cvars,"net_graph");
         if (!start(field<void*>(base,0x5c5e40),field<void*>(base,0x5c5e44))) return false;
+        hats.init(base);
         scoreboard.init(base,panels,vgui);
         transition.init(base,panels,vgui);
         return true;
@@ -215,6 +219,7 @@ public:
     void unload() {
         if (!signal) return;
         busy = true;
+        hats.stop();
         reset();
         transition.clear();
         scoreboard.clear(true);

@@ -131,6 +131,13 @@ See [host settings](dedicated-server.md#host-settings).
   controls and extends the card by one row per extra survivor. The health
   strip uses the game's own row formatter for the remaining players, with the
   local player last. It stays visible while the next map replaces the roster.
+- From **December 15 through January 5**, inclusive, the Windows client draws
+  a Santa hat on each visible survivor, including bots. The VGUI tick checks
+  the local date, so a game can cross midnight without restarting. The
+  [renderer](../src/plugin/hats.hpp) uses a private model-render method table
+  and the current head pose from the normal survivor draw. The [mesh](../src/plugin/hat_mesh.hpp)
+  is generated once and depth-tested in the world. No model, texture file
+  or server download is needed. A client without the update sees the usual game.
 - No client resources are copied or replaced. The `-c6hudonly` guest path stops
   here, without binding the host rules or changing server settings.
 
@@ -150,6 +157,8 @@ patch **1.0.4.5**, x86.
 
 - **Windows.** The launchers and plugins verify SHA-256 hashes for the shared engine, server
   and cvar runtime, plus the client/VGUI or dedicated host/Steam API.
+  The optional hat renderer also checks `materialsystem.dll` and the model
+  and material interfaces. A mismatch disables just the hats.
   The pins are in [`src/plugin/build.hpp`](../src/plugin/build.hpp).
 - **Linux.** The [loopback test](../tests/integration/linux-smoke.sh) checks the executable and shared
   objects against [SHA-256 pins](../server/valve.sha256). The [plugin](../src/plugin/linux_build.hpp)

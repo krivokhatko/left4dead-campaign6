@@ -27,7 +27,8 @@ It checks launcher syntax, compiles the three plugins and runs the following tes
   templates. A link must point to a file that Git tracks, with the same letter case.
 - [C++ tests](../tests/PluginTests.cpp): team size, checkpoint capacity, bot and guest replacement,
   late joins, dead bots, simultaneous takeovers, a full client pool, mode selection, rescue positions, duplicate and stale player indices,
-  chapter summary layout and HUD spacing across five aspect ratios.
+  chapter summary layout, HUD spacing across five aspect ratios, the seasonal
+  date boundaries and the hat mesh's vertices and indices.
 - [Launcher checks](../tests/test_launchers.py): Windows shortcut arguments and
   the settings in the shared host profile.
 - [Windows launcher tests](../tests/LauncherTests.cs): Steam libraries, guest and host
@@ -76,6 +77,7 @@ These checks require a separate game or server installation. They are not part o
 | Scenario | Verified behavior |
 | --- | --- |
 | Windows listen server | Both team sizes retained their player limit and HUD bindings after a chapter change. A local split-screen guest took over a bot and returned it on disconnect. |
+| Seasonal hats | On No Mercy's Subway chapter, survivors wore hats in first- and third-person gameplay and both split-screen views. A guest-mode test build with a simulated local date showed no hats on Dec 14, hats on Dec 15 and Jan 5, and no hats on Jan 6, all in the same session. |
 | No Mercy safe room | One Steam client and four or five bots went from Subway to The Sewer via the checkpoint. The game restored all four or five bots without replacements. With the team set to 77 HP before crossing, the local HUD showed 77 HP after loading and the bots showed matching, partially filled health bars. |
 | Portable Internet host | The packaged launcher started the Steam game on loopback for five and six survivors. On Apartments and Subway, the engine password matched the copied invite and the server query reported a protected game. LAN reported no password. The launcher removed its temporary plugin on exit. |
 | Windows dedicated server | One Steam client and four or five bots stayed on the survivor team across Subway and Rooftop. The respective finales had five and six rescue positions. The host profile was read back on both chapters. Both processes exited cleanly after a graceful shutdown. |

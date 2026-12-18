@@ -1,5 +1,6 @@
 #include "../src/plugin/campaign.hpp"
 #include "../src/plugin/finale.hpp"
+#include "../src/plugin/hat_mesh.hpp"
 #include "../src/plugin/layout.hpp"
 #include <cassert>
 #include <cstdio>
@@ -94,6 +95,25 @@ static void testReplacementGuest() {
     assert(!fresh.poll(waiting(16),5));
     assert(fresh.poll(waiting(16),5));
 }
+static void testHats() {
+    using holiday::inSeason;
+    assert(!inSeason(12,14) && inSeason(12,15));
+    assert(inSeason(12,31) && inSeason(1,1));
+    assert(inSeason(1,5) && !inSeason(1,6));
+    for (int day = 1; day <= 31; ++day) {
+        assert(inSeason(12,day) == (day >= 15));
+        assert(inSeason(1,day) == (day <= 5));
+        for (int month = 2; month < 12; ++month) assert(!inSeason(month,day));
+    }
+
+    const holiday::Hat hat;
+    for (auto index : hat.indices) assert(index < hat.vertices.size());
+    for (const auto& v : hat.vertices) {
+        assert(std::isfinite(v.up) && std::isfinite(v.back) && std::isfinite(v.side));
+        assert(v.up > 3 && v.up < 16); // the pom-pom hangs beside the band
+        assert((v.color >> 24) == 255);
+    }
+}
 static void testHud() {
     hud::Team team;
     for (int id : {1,3,7,8}) team.add(id);
@@ -150,6 +170,7 @@ static void testHud() {
     }
 }
 int main() {
+    testHats();
     testHud();
     testArrivals();
     testReplacementGuest();
@@ -240,5 +261,5 @@ int main() {
     assert(finale::partner(line) == 3);
     assert(finale::partner(box) == 2);
     assert(box[0].midpoint(box[2]).y == 1);
-    std::puts("Campaign6 roster, mode, finale and HUD tests passed.");
+    std::puts("Campaign6 roster, mode, finale, HUD and seasonal hat tests passed.");
 }
